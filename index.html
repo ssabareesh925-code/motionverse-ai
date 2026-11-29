@@ -2,187 +2,919 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090d">
-  <meta name="description" content="MOTIONVERSE AI — your creative universe for anime, cinematic video, visual effects and sound.">
-  <title>MOTIONVERSE AI — Creative Studio</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/app.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0a10">
+<title>MOTIONVERSE AI — Creative Production Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0b0a10;
+  --panel: #12111a;
+  --panel2: #171521;
+  --line: rgba(255,255,255,.075);
+  --text: #f6f3fc;
+  --muted: #918c9e;
+  --purple: #a78bfa;
+  --purple2: #7655ce;
+  --gold: #d8bd83;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background:
+    radial-gradient(ellipse at 65% -15%, rgba(114,73,180,.17), transparent 42%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 252px;
+  background: rgba(13,12,19,.94);
+  border-right: 1px solid var(--line);
+  padding: 27px 17px;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  overflow-y: auto;
+  backdrop-filter: blur(22px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 9px 34px;
+}
+
+.brand-mark {
+  width: 39px;
+  height: 39px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(140deg,#9d7be9,#49316f);
+  box-shadow: 0 5px 25px #855bdc40;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.brand-name {
+  font-family: Manrope, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.brand-sub {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2.3px;
+  margin-top: 3px;
+}
+
+.nav-label {
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #777184;
+  padding: 13px 12px 10px;
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.nav a {
+  text-decoration: none;
+  color: #aaa5b6;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: .25s;
+}
+
+.nav a:hover, .nav a.active {
+  background: linear-gradient(90deg,#8a65d52a,transparent);
+  color: #eee6ff;
+}
+
+.nav a.active { border-left: 2px solid var(--purple); }
+.nav-icon { width: 20px; text-align: center; font-size: 15px; }
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.plan-card {
+  padding: 15px;
+  border: 1px solid #9c7bd52b;
+  background: linear-gradient(145deg,#30234a55,#171420);
+  border-radius: 13px;
+}
+
+.plan-card strong {
+  font-size: 11px;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.plan-card p {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+/* MAIN */
+
+.main {
+  margin-left: 252px;
+  width: calc(100% - 252px);
+  padding: 0 43px 50px;
+}
+
+.topbar {
+  height: 77px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.breadcrumb {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: .4px;
+}
+
+.breadcrumb span { color: var(--text); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.status {
+  color: #a8d6b8;
+  font-size: 10px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: #75c894;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #75c894;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #a78bfa65;
+  background: #33234b;
+  font-size: 12px;
+  color: #e6d7ff;
+}
+
+/* HERO */
+
+.hero {
+  padding: 55px 0 37px;
+  position: relative;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.eyebrow:before {
+  content: "";
+  width: 24px;
+  height: 1px;
+  background: var(--gold);
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(39px,5vw,65px);
+  font-weight: 500;
+  letter-spacing: -1.7px;
+  line-height: 1.13;
+  margin-top: 19px;
+  max-width: 700px;
+}
+
+.hero h1 em {
+  color: #b69af3;
+  font-weight: 500;
+}
+
+.hero-desc {
+  color: #9b95a7;
+  font-size: 13px;
+  line-height: 1.9;
+  margin-top: 16px;
+  max-width: 510px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 11px;
+  margin-top: 25px;
+  flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary {
+  padding: 12px 19px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+.btn-primary {
+  border: 1px solid #a58ae6;
+  color: white;
+  background: linear-gradient(110deg,#8865d2,#6043a5);
+  box-shadow: 0 6px 24px #7956c638;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 30px #7956c660;
+}
+
+.btn-secondary {
+  border: 1px solid var(--line);
+  color: #d5d0e0;
+  background: #ffffff07;
+}
+
+.btn-secondary:hover { background: #ffffff12; }
+
+/* METRICS */
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 13px;
+  margin-bottom: 42px;
+}
+
+.metric {
+  padding: 19px;
+  border: 1px solid var(--line);
+  background: linear-gradient(140deg,#181621,#111019);
+  border-radius: 13px;
+}
+
+.metric-label {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.metric-value {
+  font-family: Manrope, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 9px;
+}
+
+.metric-note {
+  color: #8e83a6;
+  font-size: 9px;
+  margin-top: 5px;
+}
+
+/* SECTION */
+
+.section { margin-top: 37px; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 15px;
+  margin-bottom: 17px;
+}
+
+.section-heading h2 {
+  font-family: Manrope, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.section-heading p {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.section-link {
+  font-size: 10px;
+  color: #c1a9f2;
+  text-decoration: none;
+}
+
+/* DEPARTMENTS */
+
+.departments {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 13px;
+}
+
+.department {
+  position: relative;
+  overflow: hidden;
+  min-height: 165px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 19px;
+  background: linear-gradient(145deg,#191724,#111019);
+  text-decoration: none;
+  color: inherit;
+  transition: .28s;
+}
+
+.department:after {
+  content: "";
+  position: absolute;
+  width: 125px;
+  height: 125px;
+  border-radius: 50%;
+  right: -48px;
+  bottom: -65px;
+  background: var(--glow, #8964c8);
+  filter: blur(60px);
+  opacity: .17;
+  transition: .3s;
+}
+
+.department:hover {
+  transform: translateY(-4px);
+  border-color: #9e81d95a;
+  background: linear-gradient(145deg,#211c31,#14121d);
+}
+
+.department:hover:after { opacity: .4; }
+
+.dept-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dept-icon {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: #ffffff09;
+  border: 1px solid #ffffff0c;
+  font-size: 18px;
+}
+
+.dept-number {
+  color: #716b7e;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.department h3 {
+  font-family: Manrope, sans-serif;
+  font-size: 13px;
+  margin-top: 17px;
+}
+
+.department p {
+  color: #918b9d;
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 6px;
+  max-width: 230px;
+}
+
+.dept-arrow {
+  position: absolute;
+  right: 18px;
+  bottom: 17px;
+  color: #b79be9;
+  font-size: 14px;
+}
+
+/* PROJECTS */
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 13px;
+}
+
+.project {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 19px;
+  background: #13121a;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: center;
+}
+
+.project h3 { font-size: 13px; }
+.project p {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 6px;
+}
+
+.project-tag {
+  display: inline-block;
+  color: #c5a8f1;
+  background: #8b65d51b;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: 9px;
+  margin-top: 10px;
+}
+
+.project-open {
+  border: 1px solid var(--line);
+  background: #ffffff08;
+  color: #ded6ee;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  border: 1px dashed #ffffff20;
+  border-radius: 14px;
+  padding: 27px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* FOOTER */
+
+.footer {
+  border-top: 1px solid var(--line);
+  margin-top: 48px;
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: #777183;
+  font-size: 9px;
+  letter-spacing: .4px;
+}
+
+.footer strong {
+  color: #c7b2ec;
+  font-weight: 600;
+}
+
+/* MODAL */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #000b;
+  backdrop-filter: blur(10px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 30;
+}
+
+.modal-backdrop.show { display: flex; }
+
+.modal {
+  width: min(100%,430px);
+  border: 1px solid #a78bfa40;
+  background: #171521;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 25px 100px #0009;
+}
+
+.modal h2 {
+  font-family: 'Playfair Display',serif;
+  font-size: 27px;
+  font-weight: 500;
+}
+
+.modal p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+  margin-top: 7px;
+}
+
+.modal label {
+  display: block;
+  font-size: 10px;
+  color: #c9c1d5;
+  margin: 20px 0 8px;
+}
+
+.modal input {
+  width: 100%;
+  padding: 13px;
+  background: #0d0c13;
+  border: 1px solid var(--line);
+  color: white;
+  border-radius: 9px;
+  outline: none;
+}
+
+.modal input:focus { border-color: #a78bfa; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button { flex: 1; }
+
+.menu-button {
+  display: none;
+  border: 1px solid var(--line);
+  color: white;
+  background: #ffffff08;
+  border-radius: 8px;
+  padding: 8px 11px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+  .departments { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .main { padding: 0 27px 40px; }
+}
+
+@media(max-width:760px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: .3s;
+  }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; width: 100%; padding: 0 19px 35px; }
+  .menu-button { display: block; }
+  .hero { padding-top: 40px; }
+  .hero h1 { font-size: 43px; }
+  .metrics { grid-template-columns: 1fr; }
+  .departments { grid-template-columns: 1fr 1fr; }
+  .projects { grid-template-columns: 1fr; }
+}
+
+@media(max-width:430px) {
+  .departments { grid-template-columns: 1fr; }
+  .hero h1 { font-size: 38px; }
+  .status { display: none; }
+  .topbar { height: 65px; }
+}
+</style>
 </head>
+
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+<div class="app">
 
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="brand-symbol">M</span>
-      <span>MOTIONVERSE<span class="brand-ai"> AI</span></span>
-    </a>
-    <nav class="topnav">
-      <a class="active" href="index.html">Studio</a>
-      <a href="anime.html">Anime Forge</a>
-      <a href="#departments">Departments</a>
-    </nav>
-    <div class="top-actions">
-      <span class="status"><i></i> CREATIVE STUDIO</span>
-      <button class="icon-button" id="themeButton" aria-label="Toggle theme">◐</button>
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">MOTIONVERSE</div>
+      <div class="brand-sub">AI CREATIVE STUDIOS</div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <section class="hero">
-      <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR CREATIVE UNIVERSE</div>
-        <h1>Ideas become<br><span class="gradient-text">cinema.</span></h1>
-        <p class="hero-description">
-          Create original anime worlds, cinematic scenes, powerful visual effects
-          and immersive sound — all from one creative studio.
-        </p>
-        <div class="hero-actions">
-          <a class="primary-button" href="anime.html">Enter Anime Forge <span>↗</span></a>
-          <a class="secondary-button" href="#departments">Explore studio</a>
-        </div>
-        <div class="hero-footnote">
-          <span class="pulse-dot"></span>
-          BUILT FOR STORYTELLERS, ANIMATORS & CREATORS
-        </div>
-      </div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <a href="index.html" class="active"><span class="nav-icon">⌂</span> Studio Overview</a>
+    <a href="#projects"><span class="nav-icon">▣</span> My Projects</a>
+  </nav>
 
-      <div class="hero-art">
-        <div class="art-orbit orbit-one"></div>
-        <div class="art-orbit orbit-two"></div>
-        <div class="art-core">
-          <div class="core-ring"></div>
-          <div class="core-letter">M</div>
-          <div class="core-caption">IMAGINE<br>WITHOUT LIMITS</div>
-        </div>
-        <div class="floating-tag tag-top">✦ CREATIVE ENGINE</div>
-        <div class="floating-tag tag-bottom">ANIME · CINEMA · SOUND</div>
-      </div>
-    </section>
+  <div class="nav-label">PRODUCTION DEPARTMENTS</div>
+  <nav class="nav">
+    <a href="characters.html"><span class="nav-icon">◉</span> Character Forge</a>
+    <a href="story.html"><span class="nav-icon">✧</span> Story Director</a>
+    <a href="anime.html"><span class="nav-icon">◈</span> Anime Forge</a>
+    <a href="cinema.html"><span class="nav-icon">▣</span> Cinema Forge</a>
+    <a href="audio.html"><span class="nav-icon">♫</span> Audio Studio</a>
+    <a href="editor.html"><span class="nav-icon">▤</span> Motion Editor</a>
+    <a href="vfx.html"><span class="nav-icon">✺</span> VFX Lab</a>
+    <a href="render.html"><span class="nav-icon">◫</span> Render Lab</a>
+  </nav>
 
-    <section class="metrics">
-      <div><span class="metric-number">08</span><span class="metric-label">CREATIVE DEPARTMENTS</span></div>
-      <div><span class="metric-number">01</span><span class="metric-label">UNIFIED WORKSPACE</span></div>
-      <div><span class="metric-number">∞</span><span class="metric-label">STORIES TO CREATE</span></div>
-    </section>
+  <div class="sidebar-bottom">
+    <div class="plan-card">
+      <strong>THE CREATIVE ECOSYSTEM</strong>
+      <p>One studio. Every stage of production. Your stories, brought to life.</p>
+    </div>
+  </div>
+</aside>
 
-    <section class="section" id="departments">
-      <div class="section-heading">
-        <div>
-          <div class="eyebrow">THE PRODUCTION ECOSYSTEM</div>
-          <h2>Choose your <span class="gradient-text">creative tool.</span></h2>
-          <p>Every department has a role in bringing your imagination to life.</p>
-        </div>
-        <span class="section-index">01 / DEPARTMENTS</span>
-      </div>
+<main class="main">
 
-      <div class="department-grid">
-        <a class="department-card featured-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">✧</span><span class="card-number">01</span></div>
-          <div class="card-art anime-art"><span>ANIME<br>FORGE</span><i>✦</i></div>
-          <div class="card-content">
-            <span class="card-kicker">START CREATING</span>
-            <h3>Anime Forge</h3>
-            <p>Build original anime characters, scenes, dialogue and animated stories.</p>
-            <span class="card-link">Open department ↗</span>
-          </div>
-        </a>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+    <div class="breadcrumb">MOTIONVERSE <span>/ STUDIO</span></div>
+  </div>
+  <div class="top-actions">
+    <div class="status"><span class="status-dot"></span> STUDIO ONLINE</div>
+    <div class="avatar">MV</div>
+  </div>
+</header>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">◈</span><span class="card-number">02</span></div>
-          <div class="card-art cinema-art"><span>CINEMA<br>FORGE</span><i>◉</i></div>
-          <div class="card-content">
-            <span class="card-kicker">VIDEO PRODUCTION</span>
-            <h3>Cinema Forge</h3>
-            <p>Plan cinematic scenes, camera movements and video concepts.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+<section class="hero">
+  <div class="eyebrow">THE NEXT ERA OF CREATIVE PRODUCTION</div>
+  <h1>Ideas become<br><em>cinema.</em></h1>
+  <p class="hero-desc">
+    A unified creative environment for building characters, developing stories,
+    producing animation, designing sound and crafting cinematic experiences.
+  </p>
+  <div class="hero-buttons">
+    <button class="btn-primary" onclick="openModal()">＋ &nbsp; Create New Project</button>
+    <a href="#departments"><button class="btn-secondary">Explore Departments &nbsp; ↗</button></a>
+  </div>
+</section>
 
-        <a class="department-card" href="anime.html#audio">
-          <div class="card-top"><span class="card-icon">♫</span><span class="card-number">03</span></div>
-          <div class="card-art audio-art"><span>AUDIO<br>STUDIO</span><i>)))</i></div>
-          <div class="card-content">
-            <span class="card-kicker">SOUND DESIGN</span>
-            <h3>Audio Studio</h3>
-            <p>Plan character voices, dialogue, music and cinematic sound effects.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+<section class="metrics">
+  <div class="metric">
+    <div class="metric-label">CREATIVE DEPARTMENTS</div>
+    <div class="metric-value">08</div>
+    <div class="metric-note">Connected production environments</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">YOUR PROJECTS</div>
+    <div class="metric-value" id="projectCount">00</div>
+    <div class="metric-note">Projects saved in this browser</div>
+  </div>
+  <div class="metric">
+    <div class="metric-label">STUDIO MODE</div>
+    <div class="metric-value" style="font-size:20px">CREATIVE</div>
+    <div class="metric-note">Production workspace</div>
+  </div>
+</section>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">▤</span><span class="card-number">04</span></div>
-          <div class="card-art editor-art"><span>MOTION<br>EDITOR</span><i>▥</i></div>
-          <div class="card-content">
-            <span class="card-kicker">POST PRODUCTION</span>
-            <h3>Motion Editor</h3>
-            <p>Organize scenes, audio tracks, transitions and final edits.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+<section class="section" id="departments">
+  <div class="section-heading">
+    <div>
+      <h2>Production Departments</h2>
+      <p>Every creative discipline, connected in one environment.</p>
+    </div>
+    <span class="section-link">08 DEPARTMENTS</span>
+  </div>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">✺</span><span class="card-number">05</span></div>
-          <div class="card-art vfx-art"><span>VFX<br>LAB</span><i>✳</i></div>
-          <div class="card-content">
-            <span class="card-kicker">VISUAL EFFECTS</span>
-            <h3>VFX Laboratory</h3>
-            <p>Design energy auras, lightning, particles, explosions and magic.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+  <div class="departments">
+    <a class="department" href="characters.html" style="--glow:#ac82f6">
+      <div class="dept-top"><div class="dept-icon">◉</div><span class="dept-number">01 / DESIGN</span></div>
+      <h3>Character Forge</h3>
+      <p>Design original characters and build reusable visual identities.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">♙</span><span class="card-number">06</span></div>
-          <div class="card-art character-art"><span>CHARACTER<br>FORGE</span><i>◇</i></div>
-          <div class="card-content">
-            <span class="card-kicker">CHARACTER DESIGN</span>
-            <h3>Character Forge</h3>
-            <p>Create reusable characters, appearances, personalities and styles.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+    <a class="department" href="story.html" style="--glow:#d7b47e">
+      <div class="dept-top"><div class="dept-icon">✧</div><span class="dept-number">02 / STORY</span></div>
+      <h3>Story Director</h3>
+      <p>Develop scripts, narratives, episodes and cinematic storyboards.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">⌘</span><span class="card-number">07</span></div>
-          <div class="card-art story-art"><span>STORY<br>DIRECTOR</span><i>⌁</i></div>
-          <div class="card-content">
-            <span class="card-kicker">STORY DEVELOPMENT</span>
-            <h3>Story Director</h3>
-            <p>Transform story ideas into scenes, scripts and shot plans.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
+    <a class="department" href="anime.html" style="--glow:#aa79ed">
+      <div class="dept-top"><div class="dept-icon">◈</div><span class="dept-number">03 / ANIMATION</span></div>
+      <h3>Anime Forge</h3>
+      <p>Build expressive anime worlds, scenes and animated sequences.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
 
-        <a class="department-card" href="anime.html">
-          <div class="card-top"><span class="card-icon">◫</span><span class="card-number">08</span></div>
-          <div class="card-art render-art"><span>RENDER<br>LAB</span><i>◌</i></div>
-          <div class="card-content">
-            <span class="card-kicker">FINAL DELIVERY</span>
-            <h3>Render Lab</h3>
-            <p>Prepare aspect ratios, quality settings and export workflows.</p>
-            <span class="card-link">Explore department ↗</span>
-          </div>
-        </a>
-      </div>
-    </section>
+    <a class="department" href="cinema.html" style="--glow:#e4a46e">
+      <div class="dept-top"><div class="dept-icon">▣</div><span class="dept-number">04 / CINEMA</span></div>
+      <h3>Cinema Forge</h3>
+      <p>Create cinematic scenes, films, trailers and visual experiences.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
 
-    <section class="workflow-banner">
+    <a class="department" href="audio.html" style="--glow:#7f9deb">
+      <div class="dept-top"><div class="dept-icon">♫</div><span class="dept-number">05 / SOUND</span></div>
+      <h3>Audio Studio</h3>
+      <p>Shape dialogue, voice performances, music and sound effects.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
+
+    <a class="department" href="editor.html" style="--glow:#76bfa8">
+      <div class="dept-top"><div class="dept-icon">▤</div><span class="dept-number">06 / EDITING</span></div>
+      <h3>Motion Editor</h3>
+      <p>Arrange scenes, transitions, timing and audiovisual layers.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
+
+    <a class="department" href="vfx.html" style="--glow:#dc8db7">
+      <div class="dept-top"><div class="dept-icon">✺</div><span class="dept-number">07 / EFFECTS</span></div>
+      <h3>VFX Lab</h3>
+      <p>Enhance productions with atmosphere, effects and compositing.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
+
+    <a class="department" href="render.html" style="--glow:#c9b17b">
+      <div class="dept-top"><div class="dept-icon">◫</div><span class="dept-number">08 / DELIVERY</span></div>
+      <h3>Render Lab</h3>
+      <p>Review, assemble and export completed creative productions.</p>
+      <span class="dept-arrow">↗</span>
+    </a>
+  </div>
+</section>
+
+<section class="section" id="projects">
+  <div class="section-heading">
+    <div>
+      <h2>Your Creative Projects</h2>
+      <p>Your production workspace starts here.</p>
+    </div>
+    <button class="project-open" onclick="openModal()">＋ New Project</button>
+  </div>
+
+  <div class="projects" id="projectList"></div>
+</section>
+
+<footer class="footer">
+  <span><strong>MOTIONVERSE AI</strong> &nbsp; / &nbsp; CREATIVE PRODUCTION ENVIRONMENT</span>
+  <span>IDEAS · STORIES · MOTION · CINEMA</span>
+</footer>
+
+</main>
+</div>
+
+<!-- CREATE PROJECT MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <h2>Create a project</h2>
+    <p>Give your next creative production a name. You can build its characters, story and episodes in the studio.</p>
+
+    <label for="projectName">PROJECT NAME</label>
+    <input id="projectName" type="text" maxlength="60" placeholder="e.g. The Harbour">
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-primary" onclick="createProject()">Create Project ↗</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "motionverse_projects_v1";
+
+function getProjects() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveProjects(projects) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
+}
+
+function renderProjects() {
+  const projects = getProjects();
+  const list = document.getElementById("projectList");
+
+  document.getElementById("projectCount").textContent =
+    String(projects.length).padStart(2, "0");
+
+  if (!projects.length) {
+    list.innerHTML = `
+      <div class="empty">
+        <div style="font-size:25px;margin-bottom:10px">✧</div>
+        No projects yet. Create your first production to begin.
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = projects.map((project, index) => `
+    <div class="project">
       <div>
-        <div class="eyebrow">ONE CONNECTED WORKFLOW</div>
-        <h2>From first thought<br>to final frame.</h2>
-        <p>Develop the story. Design the characters. Create the visuals. Bring in the sound. Finish the production.</p>
+        <h3>${escapeHTML(project.name)}</h3>
+        <p>Created ${escapeHTML(project.date)}</p>
+        <span class="project-tag">CREATIVE PROJECT</span>
       </div>
-      <a class="primary-button" href="anime.html">Start with Anime Forge ↗</a>
-    </section>
-  </main>
+      <button class="project-open" onclick="deleteProject(${index})">
+        Remove
+      </button>
+    </div>
+  `).join("");
+}
 
-  <footer class="footer">
-    <a class="brand footer-brand" href="index.html"><span class="brand-symbol">M</span>MOTIONVERSE<span class="brand-ai"> AI</span></a>
-    <span>AN ORIGINAL CREATIVE PRODUCTION WORKSPACE</span>
-    <span>© 2026 MOTIONVERSE AI</span>
-  </footer>
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+function openModal() {
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("projectName").focus();
+}
+
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+}
+
+function createProject() {
+  const input = document.getElementById("projectName");
+  const name = input.value.trim();
+
+  if (!name) {
+    input.focus();
+    input.placeholder = "Please enter a project name";
+    return;
+  }
+
+  const projects = getProjects();
+  projects.unshift({
+    name,
+    date: new Date().toLocaleDateString()
+  });
+
+  saveProjects(projects);
+  input.value = "";
+  closeModal();
+  renderProjects();
+}
+
+function deleteProject(index) {
+  const projects = getProjects();
+  projects.splice(index, 1);
+  saveProjects(projects);
+  renderProjects();
+}
+
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+}
+
+document.getElementById("modal").addEventListener("click", event => {
+  if (event.target.id === "modal") closeModal();
+});
+
+document.getElementById("projectName").addEventListener("keydown", event => {
+  if (event.key === "Enter") createProject();
+});
+
+renderProjects();
+</script>
 </body>
 </html>
