@@ -1,497 +1,764 @@
 
 "use strict";
 
-/* =========================================================
+/* ==========================================
    MOTIONVERSE AI — ANIME FORGE
-   Compatible with the supplied anime.html
-   Local visual storyboard and production planner
-========================================================= */
-
-const $ = id => document.getElementById(id);
-
-const form = $("animeForm");
-
-const escapeHTML = value =>
-  String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
-
-/* -------------------- THEMES -------------------- */
-
-const themes = {
-  fantasy: {
-    name: "FANTASY",
-    colors: ["#25104e", "#7435a8", "#e9a5ff"],
-    accent: "#e9a5ff"
-  },
-  cyberpunk: {
-    name: "CYBERPUNK",
-    colors: ["#071b3c", "#075b83", "#00eaff"],
-    accent: "#00eaff"
-  },
-  action: {
-    name: "ACTION",
-    colors: ["#390e20", "#a32935", "#ffb347"],
-    accent: "#ffb347"
-  },
-  romance: {
-    name: "ROMANCE",
-    colors: ["#421c48", "#b54f83", "#ffc5df"],
-    accent: "#ffc5df"
-  },
-  horror: {
-    name: "HORROR",
-    colors: ["#080e18", "#283c35", "#a0c89b"],
-    accent: "#a0c89b"
-  },
-  adventure: {
-    name: "ADVENTURE",
-    colors: ["#10384d", "#147b91", "#f5ca75"],
-    accent: "#f5ca75"
-  },
-  default: {
-    name: "CINEMATIC ANIME",
-    colors: ["#18204e", "#6040a9", "#ffbd76"],
-    accent: "#ffbd76"
-  }
-};
-
-function detectTheme(style, prompt) {
-  const value = `${style} ${prompt}`.toLowerCase();
-
-  if (/fantasy|magic|magical/.test(value)) return themes.fantasy;
-  if (/sci.fi|cyber|futuristic|technology/.test(value)) return themes.cyberpunk;
-  if (/shonen|action|battle|warrior|fight/.test(value)) return themes.action;
-  if (/romance|love|romantic/.test(value)) return themes.romance;
-  if (/horror|dark|demon|ghost/.test(value)) return themes.horror;
-  if (/adventure|explore|journey/.test(value)) return themes.adventure;
-
-  return themes.default;
-}
-
-/* -------------------- SCENE STRUCTURE -------------------- */
-
-const sceneTemplates = [
-  {
-    title: "THE WORLD",
-    description: "Introduce the environment, atmosphere and world surrounding the main character.",
-    camera: "Wide cinematic establishing shot",
-    movement: "Slow camera movement",
-    action: "The environment comes alive."
-  },
-  {
-    title: "THE CHARACTER",
-    description: "Reveal the main character, their appearance, expression and personality.",
-    camera: "Character close-up",
-    movement: "Gentle camera push-in",
-    action: "The character enters the story."
-  },
-  {
-    title: "THE JOURNEY",
-    description: "Develop the narrative through character movement and environmental storytelling.",
-    camera: "Tracking shot",
-    movement: "Dynamic camera tracking",
-    action: "The story begins to unfold."
-  },
-  {
-    title: "THE CLIMAX",
-    description: "Show the major emotional or action moment with dramatic lighting and composition.",
-    camera: "Dynamic cinematic shot",
-    movement: "Fast camera movement",
-    action: "The central conflict reaches its peak."
-  },
-  {
-    title: "THE FINAL FRAME",
-    description: "End with a memorable cinematic composition that completes the scene.",
-    camera: "Wide final composition",
-    movement: "Slow cinematic pull-back",
-    action: "The scene reaches its conclusion."
-  }
-];
-
-function createScenePlan(data) {
-  const seconds = parseInt(data.duration, 10) || 15;
-
-  const count =
-    seconds <= 10 ? 2 :
-    seconds <= 30 ? 3 :
-    5;
-
-  return {
-    scenes: sceneTemplates.slice(0, count),
-    dialogue: data.dialogue
-      ? `Create original ${data.language} dialogue. The dialogue should match the story and ${data.mood.toLowerCase()} emotional direction.`
-      : "Character dialogue is disabled.",
-
-    voice: data.voice
-      ? `Voice direction: ${data.voiceType}. Use expressive delivery, suitable pacing and distinct character personalities.`
-      : "Voice acting is disabled.",
-
-    music: data.music
-      ? `Music direction: ${data.musicMood}. Build the soundtrack around the scene's emotional progression.`
-      : "Background music is disabled.",
-
-    sfx: data.sfx
-      ? "Plan suitable environmental ambience, footsteps, movement sounds, impacts and action effects."
-      : "Sound effects are disabled.",
-
-    lipsync: data.lipsync
-      ? "Prepare dialogue timing markers for synchronized character mouth animation."
-      : "Lip-sync planning is disabled."
-  };
-}
-
-/* -------------------- VISUAL GENERATOR -------------------- */
-
-function createArtwork(data, scene, index, theme) {
-  const width = 900;
-  const height = 506;
-  const seed = data.prompt.length * 13 + index * 71;
-
-  const stars = Array.from({ length: 35 }, (_, i) => {
-    const x = (i * 139 + seed * 3) % width;
-    const y = (i * 73 + seed) % 330;
-    const radius = i % 4 === 0 ? 3 : 1.5;
-
-    return `<circle cx="${x}" cy="${y}" r="${radius}" fill="white" opacity=".65"/>`;
-  }).join("");
-
-  const buildings = Array.from({ length: 13 }, (_, i) => {
-    const x = i * 75;
-    const h = 65 + ((i * 37 + seed) % 150);
-
-    return `
-      <rect x="${x}" y="${360 - h}" width="62" height="${h + 150}"
-        fill="#0b1025" opacity=".88"/>
-      <g fill="${theme.accent}" opacity=".6">
-        <rect x="${x + 12}" y="${375 - h}" width="6" height="7"/>
-        <rect x="${x + 34}" y="${375 - h}" width="6" height="7"/>
-        <rect x="${x + 12}" y="${400 - h}" width="6" height="7"/>
-        <rect x="${x + 34}" y="${400 - h}" width="6" height="7"/>
-      </g>
-    `;
-  }).join("");
-
-  const character = `
-    <g transform="translate(455 260)">
-      <ellipse cx="0" cy="152" rx="105" ry="15" fill="#070a18" opacity=".7"/>
-
-      <path d="M-48 42 Q-100 100 -83 180 L-42 192 L0 90 L42 192 L83 180 Q100 100 48 42Z"
-        fill="#19162f"/>
-
-      <path d="M-44 40 Q-70 100 -55 185 L-5 185 L0 85Z"
-        fill="${theme.colors[1]}"/>
-
-      <path d="M44 40 Q70 100 55 185 L5 185 L0 85Z"
-        fill="${theme.colors[0]}"/>
-
-      <path d="M-47 -23 Q-70 -100 0 -105 Q70 -100 47 -23 Q70 35 0 63 Q-70 35 -47 -23Z"
-        fill="#f0b38f"/>
-
-      <path d="M-55 -35 Q-100 -100 -30 -135 Q5 -160 42 -125 Q90 -90 53 -24 L35 -62 Q0 -30 -36 -66Z"
-        fill="#15182f"/>
-
-      <path d="M-45 -27 Q-25 -43 -10 -26 M10 -26 Q25 -43 45 -27"
-        fill="none" stroke="#17162c" stroke-width="7"/>
-
-      <ellipse cx="-24" cy="-10" rx="7" ry="11" fill="#243f78"/>
-      <ellipse cx="24" cy="-10" rx="7" ry="11" fill="#243f78"/>
-
-      <path d="M-8 22 Q0 28 8 22" fill="none"
-        stroke="#a74f57" stroke-width="3"/>
-
-      <path d="M-48 -45 Q-75 -100 -25 -125"
-        fill="none" stroke="${theme.accent}" stroke-width="5"/>
-    </g>
-  `;
-
-  const effects = Array.from({ length: 12 }, (_, i) => {
-    const x = (i * 97 + seed * 7) % width;
-    const y = 70 + ((i * 53 + seed) % 280);
-
-    return `<path d="M${x} ${y} l9 -14 l9 14"
-      fill="none" stroke="${theme.accent}" stroke-width="2" opacity=".65"/>`;
-  }).join("");
-
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
-    <defs>
-      <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${theme.colors[0]}"/>
-        <stop offset="55%" stop-color="${theme.colors[1]}"/>
-        <stop offset="100%" stop-color="${theme.colors[2]}"/>
-      </linearGradient>
-      <radialGradient id="light">
-        <stop offset="0%" stop-color="${theme.accent}" stop-opacity=".8"/>
-        <stop offset="100%" stop-color="${theme.accent}" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-
-    <rect width="900" height="506" fill="url(#background)"/>
-    <circle cx="700" cy="120" r="155" fill="url(#light)"/>
-    <circle cx="700" cy="120" r="55" fill="${theme.accent}" opacity=".72"/>
-
-    ${stars}
-
-    <path d="M0 350 Q170 235 360 340 T900 320 V506 H0Z"
-      fill="#12152c" opacity=".75"/>
-
-    ${buildings}
-    ${effects}
-    ${character}
-
-    <rect y="430" width="900" height="76" fill="#080b19" opacity=".9"/>
-
-    <text x="34" y="465" fill="white" font-size="23"
-      font-family="Arial,sans-serif" font-weight="bold" letter-spacing="3">
-      ${escapeHTML(scene.title)}
-    </text>
-
-    <text x="35" y="490" fill="${theme.accent}" font-size="12"
-      font-family="Arial,sans-serif" letter-spacing="3">
-      MOTIONVERSE AI / SCENE ${index + 1}
-    </text>
-  </svg>`;
-
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-}
-
-/* -------------------- STORYBOARD -------------------- */
-
-function renderStoryboard(data, plan, theme) {
-  const output = $("sceneOutput");
-  const empty = $("emptyOutput");
-
-  if (!output) return;
-
-  if (empty) empty.hidden = true;
-
-  output.hidden = false;
-
-  output.innerHTML = `
-    <div class="mv-storyboard">
-      <div class="mv-story-heading">
-        <div>
-          <span class="mv-eyebrow">MOTIONVERSE AI / VISUAL STUDIO</span>
-          <h2>Your Anime Storyboard</h2>
-          <p>${escapeHTML(data.prompt)}</p>
-        </div>
-        <span class="mv-status">PREVIEW GENERATED</span>
-      </div>
-
-      <div class="mv-scene-grid">
-        ${plan.scenes.map((scene, index) => `
-          <article class="mv-scene-card">
-            <div class="mv-scene-image">
-              <img src="${createArtwork(data, scene, index, theme)}"
-                alt="${escapeHTML(scene.title)} preview">
-              <span class="mv-scene-number">
-                SCENE ${String(index + 1).padStart(2, "0")}
-              </span>
-            </div>
-
-            <div class="mv-scene-info">
-              <h3>${escapeHTML(scene.title)}</h3>
-              <p>${escapeHTML(scene.description)}</p>
-
-              <div class="mv-scene-meta">
-                <span>CAMERA</span>
-                ${escapeHTML(scene.camera)}
-              </div>
-
-              <div class="mv-scene-meta">
-                <span>MOVEMENT</span>
-                ${escapeHTML(scene.movement)}
-              </div>
-
-              <div class="mv-scene-meta">
-                <span>SCENE ACTION</span>
-                ${escapeHTML(scene.action)}
-              </div>
-            </div>
-          </article>
-        `).join("")}
-      </div>
-
-      <section class="mv-production-details">
-        <h2>Audio & Production Direction</h2>
-
-        ${[
-          ["CHARACTER DIALOGUE", plan.dialogue],
-          ["VOICE ACTING", plan.voice],
-          ["BACKGROUND MUSIC", plan.music],
-          ["SOUND EFFECTS", plan.sfx],
-          ["LIP-SYNC", plan.lipsync]
-        ].map(([heading, description]) => `
-          <div class="mv-detail">
-            <h3>${heading}</h3>
-            <p>${escapeHTML(description)}</p>
-          </div>
-        `).join("")}
-      </section>
-
-      <div class="mv-export-actions">
-        <button type="button" id="copyPlan">Copy Production Plan</button>
-        <button type="button" id="downloadPlan">Download Plan</button>
-      </div>
-
-      <p class="mv-disclaimer">
-        These are locally rendered storyboard illustrations, not AI-generated
-        frames. Actual image, video and audio generation requires a connected
-        generation engine.
-      </p>
-    </div>
-  `;
-
-  $("copyPlan")?.addEventListener("click", async () => {
-    const button = $("copyPlan");
-
-    try {
-      await navigator.clipboard.writeText(buildProductionText(data, plan));
-      button.textContent = "Copied ✓";
-    } catch {
-      button.textContent = "Copy unavailable";
-    }
-  });
-
-  $("downloadPlan")?.addEventListener("click", () => {
-    const blob = new Blob(
-      [buildProductionText(data, plan)],
-      { type: "text/plain;charset=utf-8" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "motionverse-anime-production-plan.txt";
-    link.click();
-
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-}
-
-/* -------------------- PRODUCTION TEXT -------------------- */
-
-function buildProductionText(data, plan) {
-  return [
-    "MOTIONVERSE AI — ANIME PRODUCTION PLAN",
-    "======================================",
-    "",
-    `Prompt: ${data.prompt}`,
-    `Style: ${data.style}`,
-    `Duration: ${data.duration}`,
-    `Aspect Ratio: ${data.ratio}`,
-    `Quality: ${data.quality}`,
-    "",
-    "SCENE BREAKDOWN",
-    "---------------",
-    ...plan.scenes.map((scene, i) =>
-      `\nScene ${i + 1}: ${scene.title}\n${scene.description}\nCamera: ${scene.camera}\nMovement: ${scene.movement}\nAction: ${scene.action}`
-    ),
-    "",
-    "AUDIO PRODUCTION",
-    "----------------",
-    `Dialogue: ${plan.dialogue}`,
-    `Voice: ${plan.voice}`,
-    `Music: ${plan.music}`,
-    `Sound effects: ${plan.sfx}`,
-    `Lip-sync: ${plan.lipsync}`,
-    "",
-    "Created with MOTIONVERSE AI"
-  ].join("\n");
-}
-
-/* -------------------- PREVIEW PANEL -------------------- */
-
-function updatePreview(data, theme, firstScene) {
-  const stage = $("previewStage");
-
-  if (stage) {
-    stage.innerHTML = `
-      <img
-        src="${createArtwork(data, firstScene, 0, theme)}"
-        alt="Anime scene visual preview"
-        class="mv-main-preview-image">
-      <div class="mv-main-preview-label">
-        <span>YOUR STORY / VISUAL PREVIEW</span>
-        <strong>${escapeHTML(theme.name)}</strong>
-      </div>
-    `;
+   Local storyboard and production planner
+   ========================================== */
+
+const AnimeForge = (() => {
+  const PLAN_KEY = "motionverse_anime_plans_v1";
+
+  let selectedStyle = "Cinematic Anime";
+  let currentPlan = null;
+  let toastTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  /* ---------- UTILITIES ---------- */
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
   }
 
-  const previewIndicator = document.querySelector(".preview-indicator");
-
-  if (previewIndicator) {
-    previewIndicator.textContent = "● PREVIEW READY";
-  }
-}
-
-/* -------------------- METADATA -------------------- */
-
-function updateMetadata(data) {
-  const values = {
-    metaStyle: data.style,
-    metaRatio: data.ratio,
-    metaDuration: data.duration
-  };
-
-  Object.entries(values).forEach(([id, value]) => {
-    const element = $(id);
-    if (element) element.textContent = value;
-  });
-}
-
-/* -------------------- FORM INPUT -------------------- */
-
-if (form) {
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-
-    const prompt = $("prompt");
-
-    const data = {
-      prompt: prompt?.value.trim() || "",
-      style: $("style")?.value || "Cinematic anime",
-      duration: $("duration")?.value || "15 seconds",
-      ratio: $("ratio")?.value || "16:9",
-      quality: $("quality")?.value || "Preview",
-
-      dialogue: $("dialogue")?.checked ?? true,
-      voice: $("voice")?.checked ?? true,
-      music: $("music")?.checked ?? true,
-      sfx: $("sfx")?.checked ?? true,
-      lipsync: $("lipsync")?.checked ?? true,
-
-      language: $("language")?.value || "English",
-      mood: $("mood")?.value || "Natural and expressive",
-      musicMood: $("musicMood")?.value || "Epic orchestral",
-      voiceType: $("voiceType")?.value || "Anime hero"
-    };
-
-    if (data.prompt.length < 10) {
-      prompt?.focus();
+  function notify(message) {
+    const toast = $("toast");
+    if (!toast) {
+      console.info("[Anime Forge]", message);
       return;
     }
 
-    const theme = detectTheme(data.style, data.prompt);
-    const plan = createScenePlan(data);
+    toast.textContent = message;
+    toast.classList.add("show");
 
-    updateMetadata(data);
-    updatePreview(data, theme, plan.scenes[0]);
-    renderStoryboard(data, plan, theme);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 2600);
+  }
 
-    $("outputPanel")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
+  function getChecked(id) {
+    return Boolean($(id)?.checked);
+  }
+
+  function readValue(id, fallback = "") {
+    return $(id)?.value ?? fallback;
+  }
+
+  function safeStorageRead() {
+    try {
+      const value = JSON.parse(localStorage.getItem(PLAN_KEY));
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      console.warn("Could not read saved Anime Forge plans.", error);
+      return [];
+    }
+  }
+
+  function safeStorageWrite(plans) {
+    try {
+      localStorage.setItem(PLAN_KEY, JSON.stringify(plans));
+      return true;
+    } catch (error) {
+      console.error("Could not save Anime Forge plans.", error);
+      notify("Browser storage is unavailable or full.");
+      return false;
+    }
+  }
+
+  /* ---------- NAVIGATION ---------- */
+
+  function toggleMenu() {
+    $("sidebar")?.classList.toggle("open");
+  }
+
+  /* ---------- STYLE SELECTION ---------- */
+
+  function initializeStyleChoices() {
+    document.querySelectorAll("#styleChoices .choice").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("#styleChoices .choice")
+          .forEach(item => item.classList.remove("selected"));
+
+        button.classList.add("selected");
+        selectedStyle = button.dataset.value || "Cinematic Anime";
+      });
     });
-  });
+  }
 
-  console.log("MOTIONVERSE AI Anime Forge initialized.");
+  function setStyle(style) {
+    selectedStyle = style;
+
+    document.querySelectorAll("#styleChoices .choice").forEach(button => {
+      button.classList.toggle(
+        "selected",
+        button.dataset.value === style
+      );
+    });
+  }
+
+  /* ---------- PROMPT PROCESSING ---------- */
+
+  function splitPrompt(prompt) {
+    const sentences = prompt
+      .replace(/\n+/g, " ")
+      .split(/(?<=[.!?])\s+/)
+      .map(part => part.trim())
+      .filter(Boolean);
+
+    if (sentences.length >= 2) {
+      return sentences;
+    }
+
+    const words = prompt.split(/\s+/);
+    const midpoint = Math.ceil(words.length / 2);
+
+    return [
+      words.slice(0, midpoint).join(" "),
+      words.slice(midpoint).join(" ")
+    ].filter(Boolean);
+  }
+
+  function makeScenes(prompt, duration) {
+    const segments = splitPrompt(prompt);
+
+    const count = Math.min(
+      5,
+      Math.max(2, Math.ceil(duration / 5), Math.min(segments.length, 5))
+    );
+
+    const directions = [
+      {
+        title: "Establishing Shot",
+        camera: "Wide establishing composition",
+        movement: "Atmospheric environmental movement",
+        purpose: "Introduce the visual world and location."
+      },
+      {
+        title: "Character Introduction",
+        camera: "Medium character framing",
+        movement: "Subtle character movement and expression",
+        purpose: "Introduce the character and visual identity."
+      },
+      {
+        title: "Action Development",
+        camera: "Dynamic tracking movement",
+        movement: "Primary action with controlled camera motion",
+        purpose: "Develop the central event."
+      },
+      {
+        title: "Cinematic Moment",
+        camera: "Slow cinematic push-in",
+        movement: "Emphasised visual movement and dramatic pacing",
+        purpose: "Build tension, emotion or spectacle."
+      },
+      {
+        title: "Closing Shot",
+        camera: "Wide closing composition",
+        movement: "Gradual movement into a final frame",
+        purpose: "Create a memorable ending."
+      }
+    ];
+
+    return Array.from({ length: count }, (_, index) => {
+      const direction = directions[index];
+
+      return {
+        number: index + 1,
+        title: direction.title,
+        description: segments[index % segments.length],
+        camera: direction.camera,
+        movement: direction.movement,
+        purpose: direction.purpose
+      };
+    });
+  }
+
+  /* ---------- AUDIO PLANNING ---------- */
+
+  function makeAudio() {
+    const rows = [];
+
+    if (getChecked("dialogue")) {
+      rows.push({
+        name: "Character Dialogue",
+        direction: "Create character-specific dialogue in " +
+          readValue("language", "English") + "."
+      });
+    }
+
+    if (getChecked("voice")) {
+      rows.push({
+        name: "Voice Acting",
+        direction: readValue("voiceType", "Natural cinematic") +
+          " performance with emotional delivery and consistent character identity."
+      });
+    }
+
+    if (getChecked("music")) {
+      rows.push({
+        name: "Background Music",
+        direction: readValue("musicMood", "Epic orchestral") +
+          " score, mixed to support the scene without overpowering dialogue."
+      });
+    }
+
+    if (getChecked("sfx")) {
+      rows.push({
+        name: "Sound Effects",
+        direction: "Synchronise action impacts, movement, energy and environmental effects."
+      });
+    }
+
+    if (getChecked("lipsync")) {
+      rows.push({
+        name: "Lip Synchronisation",
+        direction: "Match mouth movement and facial performance to each spoken line."
+      });
+    }
+
+    if (getChecked("ambience")) {
+      rows.push({
+        name: "Environment Ambience",
+        direction: "Create location-specific atmospheric sound with spatial depth."
+      });
+    }
+
+    return rows;
+  }
+
+  /* ---------- BUILD PLAN ---------- */
+
+  function buildPlan() {
+    const prompt = readValue("scenePrompt").trim();
+
+    if (prompt.length < 15) {
+      notify("Please enter a more detailed scene description.");
+      $("scenePrompt")?.focus();
+      return;
+    }
+
+    const duration = Number(readValue("duration", "10"));
+
+    const scenes = makeScenes(prompt, duration);
+
+    currentPlan = {
+      id: "anime-" + Date.now(),
+      title: prompt.slice(0, 65),
+      created: new Date().toLocaleString(),
+
+      prompt,
+      style: selectedStyle,
+      duration,
+      ratio: readValue("ratio", "16:9"),
+      quality: readValue("quality", "High"),
+      mood: readValue("mood", "Dramatic"),
+
+      character: {
+        name: readValue("characterName").trim(),
+        details: readValue("characterDetails").trim(),
+        locked: getChecked("lockCharacter")
+      },
+
+      language: readValue("language", "English"),
+      voiceType: readValue("voiceType", "Natural cinematic"),
+      musicMood: readValue("musicMood", "Epic orchestral"),
+
+      scenes,
+      audio: makeAudio(),
+
+      status: "STORYBOARD_PLAN",
+      generationStatus: "NOT_CONNECTED"
+    };
+
+    renderPlan();
+    notify("Animation production plan created.");
+  }
+
+  /* ---------- STORYBOARD PREVIEW ---------- */
+
+  function makeSVG(plan) {
+    const ratio = plan.ratio;
+
+    const vertical = ratio === "9:16";
+    const square = ratio === "1:1";
+    const wide = ratio === "21:9";
+
+    const width = vertical ? 720 : wide ? 1260 : 960;
+    const height = vertical ? 1280 : square ? 960 : wide ? 540 : 540;
+
+    const scene = plan.scenes[0];
+    const description = escapeHTML(scene.description.slice(0, 100));
+
+    const cyber = /cyber|future|neon|city|robot/i.test(plan.prompt);
+    const fantasy = /dragon|magic|fantasy|wizard|castle|warrior/i.test(plan.prompt);
+
+    const accent = cyber ? "#a78bfa" : fantasy ? "#b58be9" : "#9c8ce5";
+    const accent2 = cyber ? "#36b6db" : fantasy ? "#db9a65" : "#6d74b8";
+
+    const cx = width * 0.5;
+    const heightScale = Math.min(width, height) / 540;
+
+    const stars = Array.from({ length: 45 }, (_, i) => {
+      const x = (i * 173 + 31) % width;
+      const y = (i * 97 + 47) % (height * 0.65);
+      const radius = (i % 3 + 1) * heightScale * 0.65;
+
+      return `<circle cx="${x}" cy="${y}" r="${radius}" fill="#fff" opacity="${0.2 + (i % 5) * 0.1}"/>`;
+    }).join("");
+
+    const mountains = Array.from({ length: 7 }, (_, i) => {
+      const x = i * width / 6;
+
+      return `
+        <path d="
+          M${x} ${height * 0.72}
+          L${x + width * 0.04} ${height * 0.47 + (i % 3) * height * 0.07}
+          L${x + width * 0.1} ${height * 0.72}Z
+        " fill="#171a32" stroke="#625b89" stroke-opacity=".3"/>
+      `;
+    }).join("");
+
+    const buildings = cyber
+      ? Array.from({ length: 12 }, (_, i) => {
+          const x = i * width / 12;
+          const buildingHeight = (i * 67 % height * 0.25) + height * 0.09;
+
+          return `
+            <rect x="${x}" y="${height * 0.74 - buildingHeight}"
+              width="${width / 14}" height="${buildingHeight}"
+              fill="#111326" stroke="#8e83ce" stroke-opacity=".3"/>
+            <path d="M${x + 8} ${height * 0.74 - buildingHeight + 14}h${width / 30}"
+              stroke="${accent2}" opacity=".55"/>
+          `;
+        }).join("")
+      : "";
+
+    return `
+      <svg xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 ${width} ${height}"
+        role="img"
+        aria-label="Locally generated anime storyboard illustration">
+
+        <defs>
+          <linearGradient id="animeSky" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#17142e"/>
+            <stop offset=".55" stop-color="#39315f"/>
+            <stop offset="1" stop-color="#090b17"/>
+          </linearGradient>
+
+          <radialGradient id="animeLight">
+            <stop stop-color="${accent}" stop-opacity=".65"/>
+            <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
+          </radialGradient>
+
+          <linearGradient id="animeCoat" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#35344d"/>
+            <stop offset="1" stop-color="#10101d"/>
+          </linearGradient>
+        </defs>
+
+        <rect width="${width}" height="${height}" fill="url(#animeSky)"/>
+        <circle cx="${cx * .95}" cy="${height * .45}"
+          r="${Math.min(width,height) * .33}" fill="url(#animeLight)"/>
+
+        ${stars}
+        ${mountains}
+        ${buildings}
+
+        <path d="
+          M0 ${height * .78}
+          Q${width * .24} ${height * .69} ${width * .48} ${height * .79}
+          T${width} ${height * .74}
+          V${height} H0Z
+        " fill="#0c0c18"/>
+
+        <ellipse cx="${cx}" cy="${height * .88}"
+          rx="${width * .24}" ry="${height * .035}"
+          fill="${accent}" opacity=".17"/>
+
+        <path d="
+          M${cx - width * .1} ${height * .91}
+          Q${cx - width * .14} ${height * .78} ${cx - width * .065} ${height * .69}
+          L${cx - width * .035} ${height * .58}
+          Q${cx} ${height * .52} ${cx + width * .035} ${height * .58}
+          L${cx + width * .075} ${height * .69}
+          Q${cx + width * .15} ${height * .81} ${cx + width * .12} ${height * .91}Z
+        " fill="url(#animeCoat)" stroke="#aaa0d1" stroke-opacity=".55"
+          stroke-width="${2 * heightScale}"/>
+
+        <path d="
+          M${cx - width * .045} ${height * .57}
+          Q${cx - width * .1} ${height * .48} ${cx - width * .06} ${height * .43}
+          Q${cx} ${height * .34} ${cx + width * .06} ${height * .43}
+          Q${cx + width * .1} ${height * .49} ${cx + width * .045} ${height * .57}Z
+        " fill="#d4d0e2"/>
+
+        <path d="
+          M${cx - width * .065} ${height * .46}
+          Q${cx - width * .08} ${height * .35} ${cx - width * .015} ${height * .37}
+          Q${cx + width * .035} ${height * .31} ${cx + width * .08} ${height * .43}
+          L${cx + width * .055} ${height * .47}
+          L${cx + width * .02} ${height * .41}
+          L${cx - width * .01} ${height * .47}
+          L${cx - width * .035} ${height * .42}Z
+        " fill="${accent}"/>
+
+        <path d="
+          M${cx - width * .028} ${height * .52}h${width * .018}
+          M${cx + width * .015} ${height * .52}h${width * .018}
+        " stroke="#453c72" stroke-width="${3 * heightScale}"
+          stroke-linecap="round"/>
+
+        <path d="
+          M${cx - width * .05} ${height * .6}
+          L${cx - width * .17} ${height * .83}
+          L${cx - width * .1} ${height * .9}
+          M${cx + width * .05} ${height * .6}
+          L${cx + width * .16} ${height * .81}
+          L${cx + width * .1} ${height * .9}
+        " fill="none" stroke="#77749d"
+          stroke-width="${5 * heightScale}" opacity=".8"/>
+
+        ${fantasy ? `
+          <path d="
+            M${cx + width * .17} ${height * .6}
+            Q${cx + width * .26} ${height * .47} ${cx + width * .29} ${height * .35}
+            M${cx + width * .17} ${height * .6}
+            Q${cx + width * .3} ${height * .53} ${cx + width * .33} ${height * .42}
+          " fill="none" stroke="${accent}" stroke-width="${4 * heightScale}"
+          stroke-linecap="round"/>
+        ` : ""}
+
+        <rect x="${width * .035}" y="${height * .045}"
+          width="${width * .93}" height="${height * .91}"
+          rx="${14 * heightScale}"
+          fill="none" stroke="#fff" stroke-opacity=".17"/>
+
+        <text x="${width * .06}" y="${height * .105}"
+          fill="#e4d7ff" font-size="${13 * heightScale}"
+          letter-spacing="${3 * heightScale}"
+          font-family="sans-serif">MOTIONVERSE / ANIME FORGE</text>
+
+        <text x="${width * .06}" y="${height * .94}"
+          fill="#eee7ff" font-size="${12 * heightScale}"
+          font-family="sans-serif">STORYBOARD PREVIEW • NOT FINAL ANIMATION</text>
+
+        <title>${description}</title>
+      </svg>
+    `;
+  }
+
+  /* ---------- RENDER RESULTS ---------- */
+
+  function renderPlan() {
+    if (!currentPlan) return;
+
+    $("previewStage").innerHTML = makeSVG(currentPlan);
+
+    $("previewMeta").innerHTML = `
+      <span class="meta-chip">${escapeHTML(currentPlan.style.toUpperCase())}</span>
+      <span class="meta-chip">${currentPlan.duration} SEC</span>
+      <span class="meta-chip">${escapeHTML(currentPlan.ratio)}</span>
+      <span class="meta-chip">STORYBOARD PREVIEW</span>
+    `;
+
+    $("sceneList").className = "scene-list";
+
+    $("sceneList").innerHTML = currentPlan.scenes.map(scene => `
+      <article class="scene-card">
+        <div class="scene-num">${String(scene.number).padStart(2, "0")}</div>
+        <div>
+          <h4>${escapeHTML(scene.title)}</h4>
+          <p>${escapeHTML(scene.description)}</p>
+          <div class="scene-tags">
+            <span>${escapeHTML(scene.camera)}</span>
+            <span>${escapeHTML(scene.movement)}</span>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    $("audioList").className = "panel";
+    $("audioList").style.padding = "12px";
+
+    $("audioList").innerHTML = currentPlan.audio.length
+      ? `
+        <div class="audio-list">
+          ${currentPlan.audio.map(item => `
+            <div class="audio-row">
+              <strong>${escapeHTML(item.name)}</strong>
+              <span>${escapeHTML(item.direction)}</span>
+            </div>
+          `).join("")}
+        </div>
+      `
+      : "No audio layers selected.";
+
+    const character = currentPlan.character;
+
+    $("productionNotes").className = "empty-result";
+
+    $("productionNotes").innerHTML = `
+      <div style="text-align:left">
+        <p><strong style="color:#e8ddfa">Visual style:</strong>
+          ${escapeHTML(currentPlan.style)}</p>
+
+        <p style="margin-top:8px">
+          <strong style="color:#e8ddfa">Mood:</strong>
+          ${escapeHTML(currentPlan.mood)}</p>
+
+        <p style="margin-top:8px">
+          <strong style="color:#e8ddfa">Character:</strong>
+          ${escapeHTML(character.name || "Not specified")}</p>
+
+        <p style="margin-top:8px">
+          <strong style="color:#e8ddfa">Continuity:</strong>
+          ${character.locked ? "Character details marked for reuse" : "Character details not locked"}</p>
+
+        <p style="margin-top:8px">
+          <strong style="color:#e8ddfa">Output:</strong>
+          ${escapeHTML(currentPlan.ratio)}, ${escapeHTML(currentPlan.quality)}</p>
+
+        <p style="margin-top:12px;color:#c4ae86">
+          This is a production plan and locally generated visual preview.
+          It is not a rendered AI animation.
+        </p>
+      </div>
+    `;
+  }
+
+  /* ---------- PLAN EXPORT ---------- */
+
+  function getPlanText() {
+    if (!currentPlan) return "";
+
+    const p = currentPlan;
+
+    return [
+      "MOTIONVERSE AI — ANIME FORGE PRODUCTION PLAN",
+      "===========================================",
+      "TITLE: " + p.title,
+      "CREATED: " + p.created,
+      "",
+      "PROMPT: " + p.prompt,
+      "STYLE: " + p.style,
+      "DURATION: " + p.duration + " seconds",
+      "ASPECT RATIO: " + p.ratio,
+      "QUALITY: " + p.quality,
+      "MOOD: " + p.mood,
+      "",
+      "CHARACTER: " + (p.character.name || "Not specified"),
+      "APPEARANCE: " + (p.character.details || "Not specified"),
+      "CONTINUITY LOCK: " + (p.character.locked ? "Yes" : "No"),
+      "",
+      "SCENE BREAKDOWN",
+      ...p.scenes.map(scene =>
+        `${scene.number}. ${scene.title}\n` +
+        `Description: ${scene.description}\n` +
+        `Camera: ${scene.camera}\n` +
+        `Movement: ${scene.movement}`
+      ),
+      "",
+      "AUDIO DIRECTION",
+      ...p.audio.map(item => item.name + ": " + item.direction),
+      "",
+      "NOTICE: This document is a production plan. It is not a generated video or audio file."
+    ].join("\n");
+  }
+
+  async function copyPlan() {
+    if (!currentPlan) {
+      notify("Build a plan first.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(getPlanText());
+      notify("Production plan copied.");
+    } catch {
+      notify("Clipboard access is unavailable.");
+    }
+  }
+
+  function downloadPlan() {
+    if (!currentPlan) {
+      notify("Build a plan first.");
+      return;
+    }
+
+    const blob = new Blob(
+      [JSON.stringify(currentPlan, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+
+    anchor.href = url;
+    anchor.download = "motionverse-anime-plan.json";
+    anchor.click();
+
+    URL.revokeObjectURL(url);
+    notify("Production plan downloaded.");
+  }
+
+  /* ---------- SAVED PLANS ---------- */
+
+  function savePlan() {
+    if (!currentPlan) {
+      notify("Build a plan first.");
+      return;
+    }
+
+    const plans = safeStorageRead();
+
+    plans.unshift(currentPlan);
+
+    if (!safeStorageWrite(plans.slice(0, 30))) return;
+
+    renderSavedPlans();
+    notify("Production plan saved.");
+  }
+
+  function loadPlan(id) {
+    const plan = safeStorageRead().find(item => item.id === id);
+
+    if (!plan) {
+      notify("Saved plan could not be found.");
+      return;
+    }
+
+    currentPlan = plan;
+
+    $("scenePrompt").value = plan.prompt;
+    $("duration").value = String(plan.duration);
+    $("ratio").value = plan.ratio;
+    $("quality").value = plan.quality;
+    $("mood").value = plan.mood;
+
+    $("characterName").value = plan.character.name;
+    $("characterDetails").value = plan.character.details;
+    $("lockCharacter").checked = plan.character.locked;
+
+    $("language").value = plan.language;
+    $("voiceType").value = plan.voiceType;
+    $("musicMood").value = plan.musicMood;
+
+    setStyle(plan.style);
+
+    const selectedAudio = new Set(plan.audio.map(item => item.name));
+
+    $("dialogue").checked = selectedAudio.has("Character Dialogue");
+    $("voice").checked = selectedAudio.has("Voice Acting");
+    $("music").checked = selectedAudio.has("Background Music");
+    $("sfx").checked = selectedAudio.has("Sound Effects");
+    $("lipsync").checked = selectedAudio.has("Lip Synchronisation");
+    $("ambience").checked = selectedAudio.has("Environment Ambience");
+
+    renderPlan();
+
+    notify("Saved production plan loaded.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function deleteSavedPlan(id) {
+    const plans = safeStorageRead().filter(item => item.id !== id);
+
+    if (!safeStorageWrite(plans)) return;
+
+    renderSavedPlans();
+    notify("Saved plan removed.");
+  }
+
+  function renderSavedPlans() {
+    const plans = safeStorageRead();
+    const container = $("savedPlans");
+
+    if (!container) return;
+
+    if (!plans.length) {
+      container.className = "empty-result";
+      container.textContent = "No saved plans yet.";
+      return;
+    }
+
+    container.className = "";
+
+    container.innerHTML = plans.map(plan => `
+      <div class="saved-plan">
+        <div>
+          <strong>${escapeHTML(plan.title)}</strong>
+          <small>
+            ${escapeHTML(plan.created)} · ${plan.duration}s ·
+            ${escapeHTML(plan.style)}
+          </small>
+        </div>
+
+        <div style="display:flex;gap:6px">
+          <button class="secondary"
+            data-action="open"
+            data-id="${escapeHTML(plan.id)}">Open</button>
+
+          <button class="secondary"
+            data-action="delete"
+            data-id="${escapeHTML(plan.id)}">×</button>
+        </div>
+      </div>
+    `).join("");
+
+    container.querySelectorAll("button").forEach(button => {
+      button.addEventListener("click", () => {
+        const id = button.dataset.id;
+
+        if (button.dataset.action === "open") loadPlan(id);
+        if (button.dataset.action === "delete") deleteSavedPlan(id);
+      });
+    });
+  }
+
+  /* ---------- INITIALIZATION ---------- */
+
+  function initialize() {
+    initializeStyleChoices();
+    renderSavedPlans();
+
+    $("buildButton")?.addEventListener("click", buildPlan);
+    $("sidebar")?.classList.remove("open");
+
+    console.info("MOTIONVERSE AI — Anime Forge initialized.");
+  }
+
+  return {
+    initialize,
+    buildPlan,
+    toggleMenu,
+    copyPlan,
+    downloadPlan,
+    savePlan,
+    loadPlan,
+    deleteSavedPlan
+  };
+})();
+
+/* Initialize once the page is ready. */
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", AnimeForge.initialize);
 } else {
-  console.error("Anime Forge: #animeForm was not found.");
+  AnimeForge.initialize();
 }
+
+/* Keep existing HTML button onclick attributes working. */
+function buildPlan() { AnimeForge.buildPlan(); }
+function toggleMenu() { AnimeForge.toggleMenu(); }
+function copyPlan() { AnimeForge.copyPlan(); }
+function downloadPlan() { AnimeForge.downloadPlan(); }
+function savePlan() { AnimeForge.savePlan(); }
+function loadPlan(id) { AnimeForge.loadPlan(id); }
+function deleteSavedPlan(id) { AnimeForge.deleteSavedPlan(id); }
