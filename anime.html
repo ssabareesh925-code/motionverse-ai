@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+  <title>Anime Forge — MOTIONVERSE AI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/anime.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-symbol">M</span>
+      <span>MOTIONVERSE<span class="brand-ai"> AI</span></span>
+    </a>
+    <nav class="topnav">
+      <a href="index.html">Studio</a>
+      <a class="active" href="anime.html">Anime Forge</a>
+    </nav>
+    <div class="top-actions">
+      <span class="status"><i></i> ANIME DEPARTMENT</span>
+      <a class="icon-button back-button" href="index.html" aria-label="Back to studio">↗</a>
+    </div>
+  </header>
+
+  <main class="container anime-page">
+    <div class="breadcrumb"><a href="index.html">STUDIO</a> / ANIME FORGE</div>
+
+    <section class="anime-heading">
+      <div>
+        <div class="eyebrow">01 — ORIGINAL ANIMATION PRODUCTION</div>
+        <h1>ANIME <span class="gradient-text">FORGE.</span></h1>
+        <p>Build your world. Direct your characters. Bring your story to life.</p>
+      </div>
+      <div class="forge-status"><span class="pulse-dot"></span> CREATIVE WORKSPACE</div>
+    </section>
+
+    <div class="forge-layout">
+      <section class="forge-panel">
+        <div class="panel-heading">
+          <div><span class="panel-kicker">01 / STORY INPUT</span><h2>Describe your scene</h2></div>
+          <span class="panel-symbol">✧</span>
+        </div>
+
+        <form id="animeForm">
+          <label for="prompt">YOUR ANIME PROMPT</label>
+          <textarea id="prompt" required minlength="10" rows="6"
+            placeholder="Example: A mysterious warrior stands on a ruined rooftop during a thunderstorm. Purple lightning surrounds his body as he prepares to face a powerful enemy..."></textarea>
+          <div class="field-note">Describe characters, environment, actions, emotions and camera direction.</div>
+
+          <div class="field-grid">
+            <div>
+              <label for="style">VISUAL STYLE</label>
+              <select id="style">
+                <option value="Cinematic anime">Cinematic anime</option>
+                <option value="Dark fantasy anime">Dark fantasy</option>
+                <option value="Shonen action anime">Shonen action</option>
+                <option value="Anime film aesthetic">Anime film</option>
+                <option value="Soft fantasy anime">Soft fantasy</option>
+                <option value="Sci-fi anime">Sci-fi anime</option>
+              </select>
+            </div>
+            <div>
+              <label for="duration">SCENE DURATION</label>
+              <select id="duration">
+                <option value="5 seconds">5 seconds</option>
+                <option value="10 seconds">10 seconds</option>
+                <option value="15 seconds">15 seconds</option>
+                <option value="30 seconds">30 seconds</option>
+                <option value="60 seconds">60 seconds</option>
+              </select>
+            </div>
+            <div>
+              <label for="ratio">ASPECT RATIO</label>
+              <select id="ratio">
+                <option value="16:9">16:9 — Cinematic</option>
+                <option value="9:16">9:16 — Vertical</option>
+                <option value="1:1">1:1 — Square</option>
+                <option value="21:9">21:9 — Widescreen</option>
+              </select>
+            </div>
+            <div>
+              <label for="quality">PRODUCTION QUALITY</label>
+              <select id="quality">
+                <option value="Preview">Preview</option>
+                <option value="Standard">Standard</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="subsection" id="audio">
+            <div class="subsection-title">
+              <div><span class="panel-kicker">02 / AUDIO DIRECTION</span><h3>Give your anime a voice.</h3></div>
+              <span class="audio-symbol">♫</span>
+            </div>
+
+            <div class="toggle-row">
+              <div><strong>Character dialogue</strong><small>Generate spoken character lines</small></div>
+              <label class="switch"><input type="checkbox" id="dialogue" checked><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><strong>Voice acting</strong><small>Assign expressive character voices</small></div>
+              <label class="switch"><input type="checkbox" id="voice" checked><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><strong>Background music</strong><small>Set the emotional atmosphere</small></div>
+              <label class="switch"><input type="checkbox" id="music" checked><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><strong>Cinematic sound effects</strong><small>Impacts, footsteps, wind and magic</small></div>
+              <label class="switch"><input type="checkbox" id="sfx" checked><span></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><strong>Lip-sync planning</strong><small>Plan mouth movement with dialogue</small></div>
+              <label class="switch"><input type="checkbox" id="lipsync" checked><span></span></label>
+            </div>
+
+            <div class="field-grid audio-fields">
+              <div>
+                <label for="language">DIALOGUE LANGUAGE</label>
+                <select id="language">
+                  <option>English</option>
+                  <option>Japanese</option>
+                  <option>Tamil</option>
+                  <option>Hindi</option>
+                </select>
+              </div>
+              <div>
+                <label for="mood">VOICE EMOTION</label>
+                <select id="mood">
+                  <option>Natural and expressive</option>
+                  <option>Intense and powerful</option>
+                  <option>Calm and mysterious</option>
+                  <option>Emotional and dramatic</option>
+                  <option>Angry and aggressive</option>
+                </select>
+              </div>
+              <div>
+                <label for="musicMood">MUSIC MOOD</label>
+                <select id="musicMood">
+                  <option>Epic orchestral</option>
+                  <option>Dark suspense</option>
+                  <option>Emotional piano</option>
+                  <option>High-energy action</option>
+                  <option>Peaceful atmosphere</option>
+                </select>
+              </div>
+              <div>
+                <label for="voiceType">VOICE CHARACTER</label>
+                <select id="voiceType">
+                  <option>Anime hero</option>
+                  <option>Deep narrator</option>
+                  <option>Young energetic</option>
+                  <option>Mysterious villain</option>
+                  <option>Soft expressive</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <button class="primary-button generate-button" type="submit">
+            <span>✧</span> Build Scene Plan <span>↗</span>
+          </button>
+          <p class="disclaimer">Scene planning works locally in this browser. AI rendering and voice generation will be connected to the production engine in a later release.</p>
+        </form>
+      </section>
+
+      <aside class="preview-column">
+        <div class="preview-panel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">LIVE WORKSPACE</span><h2>Scene preview</h2></div>
+            <span class="preview-indicator">● READY</span>
+          </div>
+          <div class="preview-stage" id="previewStage">
+            <div class="preview-stars">✦　 ·　 ✧　 ·　 ✦</div>
+            <div class="preview-emblem">M</div>
+            <div class="preview-stage-text">
+              <span>YOUR STORY STARTS HERE</span>
+              <strong>ANIME<br>UNIVERSE</strong>
+              <small>AWAITING SCENE INPUT</small>
+            </div>
+          </div>
+          <div class="preview-meta">
+            <div><span>STYLE</span><strong id="metaStyle">Cinematic anime</strong></div>
+            <div><span>RATIO</span><strong id="metaRatio">16:9</strong></div>
+            <div><span>DURATION</span><strong id="metaDuration">5 seconds</strong></div>
+          </div>
+        </div>
+
+        <div class="output-panel" id="outputPanel">
+          <div class="panel-heading">
+            <div><span class="panel-kicker">PRODUCTION OUTPUT</span><h2>Scene breakdown</h2></div>
+            <span class="output-icon">⌘</span>
+          </div>
+          <div class="empty-output" id="emptyOutput">
+            <span>◈</span>
+            <strong>No scene plan yet</strong>
+            <small>Describe your scene and select Build Scene Plan.</small>
+          </div>
+          <div id="sceneOutput" hidden></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="audio-promise">
+      <span>♫</span>
+      <div><strong>Not just animation. A complete audiovisual experience.</strong>
+        <p>Our production roadmap includes generated dialogue, character voices, sound effects, music and synchronized lip movements.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="index.html"><span class="brand-symbol">M</span>MOTIONVERSE<span class="brand-ai"> AI</span></a>
+    <span>ANIME FORGE · CREATIVE DEPARTMENT</span>
+    <span>© 2026 MOTIONVERSE AI</span>
+  </footer>
+</body>
+</html>
