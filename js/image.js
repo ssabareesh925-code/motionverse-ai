@@ -1,579 +1,725 @@
 
 /* =========================================================
    MOTIONVERSE AI — IMAGE STUDIO
-   File: js/image.js
-
-   Features:
-   - Image project management
-   - Creative and negative prompts
-   - Art style selection
-   - Image dimensions and aspect ratio
-   - Local image upload and preview
-   - Saved projects
-   - JSON project export
-
-   Note: Actual AI image generation requires an API.
+   Real AI Generation • ComfyUI Backend Integration
    ========================================================= */
 
-(() => {
-  "use strict";
-
-  const ImageStudio = {
-    storageKey: "motionverse_image_projects_v1",
-    activeProject: null,
-    previewUrl: null,
-    toastTimer: null,
-
-    settings: {
-      style: "Digital Art",
-      ratio: "1:1",
-      resolution: "1024",
-      quality: "High",
-      lighting: "Cinematic",
-      color: "Vibrant"
-    },
-
-    init() {
-      this.loadProjects();
-      this.bindEvents();
-      this.renderAll();
-
-      console.log("MOTIONVERSE AI — Image Studio initialized.");
-    },
-
-    // -----------------------------
-    // PROJECT STORAGE
-    // -----------------------------
-
-    getProjects() {
-      try {
-        const projects = JSON.parse(
-          localStorage.getItem(this.storageKey)
-        );
-
-        return Array.isArray(projects) ? projects : [];
-      } catch {
-        return [];
-      }
-    },
-
-    saveProjects(projects) {
-      localStorage.setItem(
-        this.storageKey,
-        JSON.stringify(projects)
-      );
-    },
-
-    createId() {
-      return (
-        Date.now().toString(36) +
-        Math.random().toString(36).slice(2, 8)
-      );
-    },
-
-    createDefaultProject() {
-      return {
-        id: this.createId(),
-        name: "Untitled Image Project",
-        prompt: "",
-        negativePrompt: "",
-        settings: { ...this.settings },
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-    },
-
-    loadProjects() {
-      const projects = this.getProjects();
-
-      this.activeProject =
-        projects[0] || this.createDefaultProject();
-
-      if (this.activeProject.settings) {
-        this.settings = {
-          ...this.settings,
-          ...this.activeProject.settings
-        };
-      }
-    },
-
-    createProject() {
-      const project = this.createDefaultProject();
-
-      project.name =
-        `Image Project ${this.getProjects().length + 1}`;
-
-      this.activeProject = project;
-      this.settings = { ...project.settings };
-
-      const projects = this.getProjects();
-      projects.unshift(project);
-
-      this.saveProjects(projects);
-      this.renderAll();
-
-      this.notify("New image project created.");
-    },
-
-    updateProject(changes) {
-      if (!this.activeProject) return;
-
-      Object.assign(this.activeProject, changes);
-
-      this.activeProject.updatedAt =
-        new Date().toISOString();
-    },
-
-    saveCurrentProject(showMessage = true) {
-      if (!this.activeProject) return;
-
-      this.activeProject.settings = {
-        ...this.settings
-      };
-
-      this.activeProject.updatedAt =
-        new Date().toISOString();
-
-      const projects = this.getProjects();
-
-      const index = projects.findIndex(
-        project => project.id === this.activeProject.id
-      );
-
-      if (index >= 0) {
-        projects[index] = this.activeProject;
-      } else {
-        projects.unshift(this.activeProject);
-      }
-
-      this.saveProjects(projects);
-      this.renderProjects();
-
-      if (showMessage) {
-        this.notify("Image project saved.");
-      }
-    },
-
-    openProject(id) {
-      const project = this.getProjects().find(
-        item => item.id === id
-      );
-
-      if (!project) return;
-
-      this.activeProject = project;
-
-      this.settings = {
-        ...this.settings,
-        ...(project.settings || {})
-      };
-
-      this.renderAll();
-      this.notify("Image project opened.");
-    },
-
-    deleteProject(id) {
-      const projects = this.getProjects().filter(
-        project => project.id !== id
-      );
-
-      this.saveProjects(projects);
-
-      if (this.activeProject?.id === id) {
-        this.activeProject =
-          projects[0] || this.createDefaultProject();
-
-        this.settings = {
-          ...this.settings,
-          ...(this.activeProject.settings || {})
-        };
-      }
-
-      this.renderAll();
-      this.notify("Image project deleted.");
-    },
-
-    // -----------------------------
-    // EVENT HANDLING
-    // -----------------------------
-
-    bindEvents() {
-      this.on("imageProjectName", "input", value => {
-        this.updateProject({ name: value });
-      });
-
-      this.on("imagePrompt", "input", value => {
-        this.updateProject({ prompt: value });
-        this.updatePromptCount();
-      });
-
-      this.on("imageNegativePrompt", "input", value => {
-        this.updateProject({ negativePrompt: value });
-      });
-
-      this.on("imageStyle", "change", value => {
-        this.updateSetting("style", value);
-      });
-
-      this.on("imageRatio", "change", value => {
-        this.updateSetting("ratio", value);
-      });
-
-      this.on("imageResolution", "change", value => {
-        this.updateSetting("resolution", value);
-      });
-
-      this.on("imageQuality", "change", value => {
-        this.updateSetting("quality", value);
-      });
-
-      this.on("imageLighting", "change", value => {
-        this.updateSetting("lighting", value);
-      });
-
-      this.on("imageColor", "change", value => {
-        this.updateSetting("color", value);
-      });
-
-      this.on("createImageProject", "click", () => {
-        this.createProject();
-      });
-
-      this.on("saveImageProject", "click", () => {
-        this.saveCurrentProject();
-      });
-
-      this.on("exportImageProject", "click", () => {
-        this.exportProject();
-      });
-
-      this.on("imageUpload", "change", (_, element) => {
-        this.previewImage(element.files?.[0]);
-      });
-
-      this.on("clearImagePrompt", "click", () => {
-        this.clearPrompt();
-      });
-
-      this.on("copyImagePrompt", "click", () => {
-        this.copyPrompt();
-      });
-
-      this.on("generateImageButton", "click", () => {
-        this.handleGenerate();
-      });
-    },
-
-    on(id, event, callback) {
-      const element = document.getElementById(id);
-
-      if (!element) return;
-
-      element.addEventListener(event, e => {
-        callback(
-          event === "input" || event === "change"
-            ? e.target.value
-            : undefined,
-          e.target
-        );
-      });
-    },
-
-    // -----------------------------
-    // SETTINGS
-    // -----------------------------
-
-    updateSetting(key, value) {
-      this.settings[key] = value;
-
-      this.activeProject.settings = {
-        ...this.settings
-      };
-
-      this.activeProject.updatedAt =
-        new Date().toISOString();
-    },
-
-    renderSettings() {
-      const fields = {
-        imageStyle: this.settings.style,
-        imageRatio: this.settings.ratio,
-        imageResolution: this.settings.resolution,
-        imageQuality: this.settings.quality,
-        imageLighting: this.settings.lighting,
-        imageColor: this.settings.color
-      };
-
-      Object.entries(fields).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-
-        if (element) {
-          element.value = value;
+const ImageStudio = (() => {
+    "use strict";
+
+    const API_BASE = (
+        window.MOTIONVERSE_API_BASE ||
+        "http://127.0.0.1:8000"
+    ).replace(/\/+$/, "");
+
+    const STORAGE_KEY = "motionverse_image_projects_v1";
+
+    let projects = [];
+    let currentProjectId = null;
+    let previewUrl = null;
+    let generatedImageUrl = null;
+    let isGenerating = false;
+    let pollCancelled = false;
+
+    const $ = id => document.getElementById(id);
+
+    const getValue = (id, fallback = "") =>
+        $(id)?.value ?? fallback;
+
+    const setText = (id, value) => {
+        const element = $(id);
+        if (element) element.textContent = value;
+    };
+
+    function toast(message, type = "info") {
+        const element = $("imageToast");
+
+        if (!element) {
+            console.log(`[MotionVerse ${type}] ${message}`);
+            return;
         }
-      });
-    },
 
-    // -----------------------------
-    // IMAGE PROMPT MANAGEMENT
-    // -----------------------------
+        element.textContent = message;
+        element.className = `image-toast show ${type}`;
 
-    updatePromptCount() {
-      const prompt = document.getElementById("imagePrompt");
-      const counter = document.getElementById("imagePromptCount");
-
-      if (!prompt || !counter) return;
-
-      counter.textContent =
-        `${prompt.value.length} characters`;
-    },
-
-    clearPrompt() {
-      const prompt = document.getElementById("imagePrompt");
-
-      if (!prompt) return;
-
-      prompt.value = "";
-
-      this.updateProject({ prompt: "" });
-      this.updatePromptCount();
-
-      this.notify("Creative prompt cleared.");
-    },
-
-    async copyPrompt() {
-      const prompt = this.activeProject?.prompt || "";
-
-      if (!prompt.trim()) {
-        this.notify("Write a prompt first.");
-        return;
-      }
-
-      try {
-        await navigator.clipboard.writeText(prompt);
-        this.notify("Prompt copied to clipboard.");
-      } catch {
-        this.notify("Clipboard access unavailable.");
-      }
-    },
-
-    // -----------------------------
-    // IMAGE PREVIEW
-    // -----------------------------
-
-    previewImage(file) {
-      if (!file) return;
-
-      if (!file.type.startsWith("image/")) {
-        this.notify("Please select a valid image file.");
-        return;
-      }
-
-      if (file.size > 20 * 1024 * 1024) {
-        this.notify("Image must be smaller than 20 MB.");
-        return;
-      }
-
-      if (this.previewUrl) {
-        URL.revokeObjectURL(this.previewUrl);
-      }
-
-      this.previewUrl = URL.createObjectURL(file);
-
-      const image = document.getElementById("imagePreview");
-      const empty = document.getElementById("imagePreviewEmpty");
-
-      if (image) {
-        image.src = this.previewUrl;
-        image.hidden = false;
-      }
-
-      if (empty) {
-        empty.hidden = true;
-      }
-
-      this.notify("Image preview loaded.");
-    },
-
-    // -----------------------------
-    // GENERATION HANDLING
-    // -----------------------------
-
-    handleGenerate() {
-      const prompt = this.activeProject?.prompt?.trim();
-
-      if (!prompt) {
-        this.notify("Enter an image prompt first.");
-        return;
-      }
-
-      const output = document.getElementById("imageGenerationStatus");
-
-      if (output) {
-        output.textContent =
-          "Your prompt is ready. Connect an image-generation service to create artwork.";
-      }
-
-      this.notify("Prompt prepared successfully.");
-    },
-
-    // -----------------------------
-    // PROJECT RENDERING
-    // -----------------------------
-
-    renderAll() {
-      this.renderProjectDetails();
-      this.renderSettings();
-      this.renderProjects();
-      this.updatePromptCount();
-    },
-
-    renderProjectDetails() {
-      if (!this.activeProject) return;
-
-      const fields = {
-        imageProjectName: this.activeProject.name,
-        imagePrompt: this.activeProject.prompt,
-        imageNegativePrompt: this.activeProject.negativePrompt
-      };
-
-      Object.entries(fields).forEach(([id, value]) => {
-        const element = document.getElementById(id);
-
-        if (element) {
-          element.value = value || "";
-        }
-      });
-    },
-
-    renderProjects() {
-      const container =
-        document.getElementById("imageProjectList");
-
-      if (!container) return;
-
-      const projects = this.getProjects();
-
-      if (!projects.length) {
-        container.innerHTML =
-          "<p class='image-empty-projects'>No saved image projects.</p>";
-
-        return;
-      }
-
-      container.innerHTML = projects.map(project => `
-        <div class="image-project-item">
-          <button
-            type="button"
-            class="image-open-project"
-            data-open-image="${project.id}"
-          >
-            <strong>${this.escapeHTML(project.name)}</strong>
-            <span>${this.escapeHTML(project.settings?.style || "Digital Art")}</span>
-          </button>
-
-          <button
-            type="button"
-            class="image-delete-project"
-            data-delete-image="${project.id}"
-            aria-label="Delete project"
-          >×</button>
-        </div>
-      `).join("");
-
-      container.querySelectorAll("[data-open-image]").forEach(button => {
-        button.addEventListener("click", () => {
-          this.openProject(button.dataset.openImage);
-        });
-      });
-
-      container.querySelectorAll("[data-delete-image]").forEach(button => {
-        button.addEventListener("click", () => {
-          this.deleteProject(button.dataset.deleteImage);
-        });
-      });
-    },
-
-    // -----------------------------
-    // PROJECT EXPORT
-    // -----------------------------
-
-    exportProject() {
-      if (!this.activeProject) return;
-
-      const data = {
-        application: "MOTIONVERSE AI",
-        department: "Image Studio",
-        exportDate: new Date().toISOString(),
-        project: this.activeProject
-      };
-
-      const blob = new Blob(
-        [JSON.stringify(data, null, 2)],
-        { type: "application/json" }
-      );
-
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-
-      anchor.href = url;
-      anchor.download =
-        `${this.fileName(this.activeProject.name)}.json`;
-
-      anchor.click();
-
-      URL.revokeObjectURL(url);
-
-      this.notify("Image project exported.");
-    },
-
-    fileName(name) {
-      return (name || "image-project")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-    },
-
-    // -----------------------------
-    // UTILITIES
-    // -----------------------------
-
-    escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[char]);
-    },
-
-    notify(message) {
-      const toast = document.getElementById("imageToast");
-
-      if (!toast) {
-        console.log("[Image Studio]", message);
-        return;
-      }
-
-      toast.textContent = message;
-      toast.classList.add("show");
-
-      clearTimeout(this.toastTimer);
-
-      this.toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 2500);
+        clearTimeout(toast.timer);
+        toast.timer = setTimeout(() => {
+            element.classList.remove("show");
+        }, 3500);
     }
-  };
 
-  window.MotionVerseImage = ImageStudio;
+    function setStatus(message, type = "info") {
+        const element = $("imageGenerationStatus");
+        if (!element) return;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => {
-      ImageStudio.init();
-    });
-  } else {
-    ImageStudio.init();
-  }
+        element.textContent = message;
+        element.dataset.status = type;
+    }
 
+    function getProjects() {
+        try {
+            const saved = JSON.parse(
+                localStorage.getItem(STORAGE_KEY) || "[]"
+            );
+
+            return Array.isArray(saved) ? saved : [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveProjects() {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(projects)
+            );
+        } catch (error) {
+            console.error("Project saving failed:", error);
+            toast("Unable to save projects in browser storage.", "error");
+        }
+    }
+
+    function getCurrentProject() {
+        return projects.find(
+            project => project.id === currentProjectId
+        );
+    }
+
+    function readForm() {
+        return {
+            name: getValue("imageProjectName", "Untitled Artwork"),
+            prompt: getValue("imagePrompt").trim(),
+            negativePrompt: getValue("imageNegativePrompt").trim(),
+            style: getValue("imageStyle", "cinematic"),
+            ratio: getValue("imageRatio", "1:1"),
+            resolution: getValue("imageResolution", "1024"),
+            quality: getValue("imageQuality", "high"),
+            lighting: getValue("imageLighting", "cinematic"),
+            color: getValue("imageColor", "vibrant")
+        };
+    }
+
+    function updateCurrentProject() {
+        const project = getCurrentProject();
+        if (!project) return;
+
+        Object.assign(project, readForm());
+        project.updatedAt = new Date().toISOString();
+    }
+
+    function loadForm(project) {
+        if (!project) return;
+
+        const fields = {
+            imageProjectName: project.name,
+            imagePrompt: project.prompt,
+            imageNegativePrompt: project.negativePrompt,
+            imageStyle: project.style,
+            imageRatio: project.ratio,
+            imageResolution: project.resolution,
+            imageQuality: project.quality,
+            imageLighting: project.lighting,
+            imageColor: project.color
+        };
+
+        Object.entries(fields).forEach(([id, value]) => {
+            if ($(id) && value !== undefined) {
+                $(id).value = value;
+            }
+        });
+
+        updatePromptCount();
+    }
+
+    function createProject() {
+        if (isGenerating) {
+            toast("Wait for image generation to finish first.", "warning");
+            return;
+        }
+
+        const project = {
+            id: crypto.randomUUID
+                ? crypto.randomUUID()
+                : String(Date.now()),
+
+            name: "Untitled Artwork",
+            prompt: "",
+            negativePrompt: "",
+            style: "cinematic",
+            ratio: "1:1",
+            resolution: "1024",
+            quality: "high",
+            lighting: "cinematic",
+            color: "vibrant",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+        };
+
+        projects.unshift(project);
+        currentProjectId = project.id;
+
+        saveProjects();
+        loadForm(project);
+        renderProjects();
+        clearPreview();
+
+        toast("New image project created.", "success");
+    }
+
+    function saveProject() {
+        if (!currentProjectId) {
+            createProject();
+            return;
+        }
+
+        updateCurrentProject();
+        saveProjects();
+        renderProjects();
+
+        toast("Image project saved.", "success");
+    }
+
+    function deleteProject(id) {
+        if (isGenerating) {
+            toast("Wait for generation to finish first.", "warning");
+            return;
+        }
+
+        projects = projects.filter(project => project.id !== id);
+
+        if (currentProjectId === id) {
+            currentProjectId = null;
+            clearPreview();
+
+            if (projects.length) {
+                currentProjectId = projects[0].id;
+                loadForm(projects[0]);
+            } else {
+                createProject();
+            }
+        }
+
+        saveProjects();
+        renderProjects();
+        toast("Project deleted.", "success");
+    }
+
+    function selectProject(id) {
+        if (isGenerating) {
+            toast("Wait for generation to finish first.", "warning");
+            return;
+        }
+
+        const project = projects.find(item => item.id === id);
+        if (!project) return;
+
+        currentProjectId = id;
+        loadForm(project);
+        clearPreview();
+        renderProjects();
+    }
+
+    function renderProjects() {
+        const container = $("imageProjectList");
+        if (!container) return;
+
+        container.replaceChildren();
+
+        if (!projects.length) {
+            container.textContent = "No saved projects yet.";
+            return;
+        }
+
+        projects.forEach(project => {
+            const card = document.createElement("div");
+            card.className = "image-project-item";
+
+            if (project.id === currentProjectId) {
+                card.classList.add("active");
+            }
+
+            const title = document.createElement("span");
+            title.textContent = project.name || "Untitled Artwork";
+
+            const openButton = document.createElement("button");
+            openButton.type = "button";
+            openButton.textContent = "Open";
+            openButton.addEventListener("click", () => {
+                selectProject(project.id);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => {
+                deleteProject(project.id);
+            });
+
+            card.append(title, openButton, deleteButton);
+            container.appendChild(card);
+        });
+    }
+
+    function updatePromptCount() {
+        const prompt = $("imagePrompt");
+        const counter = $("imagePromptCount");
+
+        if (prompt && counter) {
+            counter.textContent = prompt.value.length;
+        }
+    }
+
+    function clearPreview() {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        generatedImageUrl = null;
+
+        const image = $("imagePreview");
+        const empty = $("imagePreviewEmpty");
+
+        if (image) {
+            image.removeAttribute("src");
+            image.style.display = "none";
+        }
+
+        if (empty) empty.style.display = "";
+        
+        const oldDownload = $("generatedImageDownload");
+        if (oldDownload) oldDownload.remove();
+    }
+
+    function displayImage(url, isGenerated = false) {
+        const image = $("imagePreview");
+        const empty = $("imagePreviewEmpty");
+
+        if (!image) {
+            toast("Image preview element was not found.", "error");
+            return;
+        }
+
+        image.onload = () => {
+            image.style.display = "block";
+            if (empty) empty.style.display = "none";
+        };
+
+        image.onerror = () => {
+            setStatus("Could not load the image preview.", "error");
+            if (empty) empty.style.display = "";
+        };
+
+        image.src = url;
+        image.style.display = "block";
+
+        if (empty) empty.style.display = "none";
+
+        if (isGenerated) {
+            generatedImageUrl = url;
+            addDownloadButton(url);
+        }
+    }
+
+    function addDownloadButton(url) {
+        const preview = $("imagePreview");
+        if (!preview) return;
+
+        let button = $("generatedImageDownload");
+
+        if (!button) {
+            button = document.createElement("button");
+            button.id = "generatedImageDownload";
+            button.type = "button";
+            button.textContent = "Download Artwork";
+
+            button.style.marginTop = "12px";
+            button.style.padding = "11px 18px";
+            button.style.borderRadius = "10px";
+            button.style.cursor = "pointer";
+
+            preview.insertAdjacentElement("afterend", button);
+        }
+
+        button.onclick = async () => {
+            try {
+                button.disabled = true;
+                button.textContent = "Preparing download...";
+
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error("Image download failed.");
+                }
+
+                const blob = await response.blob();
+                const objectUrl = URL.createObjectURL(blob);
+
+                const link = document.createElement("a");
+                link.href = objectUrl;
+                link.download = `motionverse-artwork-${Date.now()}.png`;
+
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+
+                URL.revokeObjectURL(objectUrl);
+
+                button.textContent = "Download Artwork";
+                toast("Artwork downloaded.", "success");
+            } catch (error) {
+                console.error(error);
+                button.textContent = "Download Artwork";
+                toast("Download failed. Try again.", "error");
+            } finally {
+                button.disabled = false;
+            }
+        };
+    }
+
+    function previewUpload(file) {
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            toast("Please select a valid image file.", "error");
+            return;
+        }
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+        generatedImageUrl = null;
+
+        const oldDownload = $("generatedImageDownload");
+        if (oldDownload) oldDownload.remove();
+
+        displayImage(previewUrl);
+        setStatus("Local image preview loaded.", "success");
+    }
+
+    async function apiRequest(path, options = {}) {
+        const response = await fetch(`${API_BASE}${path}`, {
+            ...options,
+            headers: {
+                ...(options.body ? {
+                    "Content-Type": "application/json"
+                } : {}),
+                ...(options.headers || {})
+            }
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch {
+            data = {};
+        }
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail ||
+                data.message ||
+                `Server returned HTTP ${response.status}`
+            );
+        }
+
+        return data;
+    }
+
+    async function checkBackend() {
+        try {
+            const data = await apiRequest("/api/health");
+            console.log("MotionVerse backend health:", data);
+            return true;
+        } catch (error) {
+            console.error("Backend connection failed:", error);
+            return false;
+        }
+    }
+
+    async function pollGeneration(promptId) {
+        const maxAttempts = 180;
+        const delay = 2000;
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            if (pollCancelled) {
+                throw new Error("Generation was cancelled.");
+            }
+
+            await new Promise(resolve => setTimeout(resolve, delay));
+
+            setStatus("Generating artwork with AI...", "processing");
+
+            const result = await apiRequest(
+                `/api/status/${encodeURIComponent(promptId)}`
+            );
+
+            if (result.status === "completed") {
+                const images = result.images || [];
+
+                if (!images.length) {
+                    throw new Error(
+                        "Generation finished, but no image was returned."
+                    );
+                }
+
+                return images;
+            }
+
+            if (result.status === "failed" || result.status === "error") {
+                throw new Error(
+                    result.message || "AI image generation failed."
+                );
+            }
+        }
+
+        throw new Error(
+            "Generation is taking too long. Check ComfyUI for its status."
+        );
+    }
+
+    async function generateImage() {
+        if (isGenerating) return;
+
+        const form = readForm();
+
+        if (form.prompt.length < 3) {
+            toast("Enter a creative prompt first.", "warning");
+            $("imagePrompt")?.focus();
+            return;
+        }
+
+        const resolution = Number(form.resolution);
+
+        if (!Number.isFinite(resolution) || resolution < 512 || resolution > 2048) {
+            toast("Choose a resolution between 512 and 2048.", "warning");
+            return;
+        }
+
+        isGenerating = true;
+        pollCancelled = false;
+
+        const button = $("generateImageButton");
+
+        if (button) {
+            button.disabled = true;
+            button.textContent = "Generating...";
+        }
+
+        setStatus("Connecting to MOTIONVERSE AI backend...", "processing");
+
+        try {
+            const health = await checkBackend();
+
+            if (!health) {
+                throw new Error(
+                    "Cannot connect to the local backend. Start backend/app.py first."
+                );
+            }
+
+            setStatus("Submitting your creative prompt...", "processing");
+
+            const request = {
+                prompt: form.prompt,
+                negative_prompt: form.negativePrompt,
+                style: form.style,
+                aspect_ratio: form.ratio,
+                resolution,
+                quality: form.quality,
+                lighting: form.lighting
+            };
+
+            const submission = await apiRequest("/api/generate", {
+                method: "POST",
+                body: JSON.stringify(request)
+            });
+
+            const promptId = submission.prompt_id;
+
+            if (!promptId) {
+                throw new Error("The backend did not return a generation ID.");
+            }
+
+            setStatus("Prompt submitted. AI is generating your artwork...", "processing");
+
+            const images = await pollGeneration(promptId);
+
+            setStatus("Retrieving your generated artwork...", "processing");
+
+            const firstImage = images[0];
+
+            if (!firstImage.filename) {
+                throw new Error("The generated image has no filename.");
+            }
+
+            const params = new URLSearchParams({
+                filename: firstImage.filename,
+                subfolder: firstImage.subfolder || "",
+                type: firstImage.type || "output"
+            });
+
+            const imageUrl = `${API_BASE}/api/image?${params.toString()}`;
+
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+
+            displayImage(imageUrl, true);
+
+            updateCurrentProject();
+
+            const project = getCurrentProject();
+
+            if (project) {
+                project.generatedAt = new Date().toISOString();
+                project.generationId = promptId;
+                project.generatedImageUrl = imageUrl;
+            }
+
+            saveProjects();
+            renderProjects();
+
+            setStatus("Your AI artwork is ready!", "success");
+            toast("AI image generated successfully.", "success");
+
+        } catch (error) {
+            console.error("Image generation error:", error);
+
+            setStatus(error.message || "Image generation failed.", "error");
+            toast(error.message || "Generation failed.", "error");
+
+        } finally {
+            isGenerating = false;
+
+            if (button) {
+                button.disabled = false;
+                button.textContent = "Generate AI Image";
+            }
+        }
+    }
+
+    function copyPrompt() {
+        const prompt = getValue("imagePrompt");
+
+        if (!prompt.trim()) {
+            toast("There is no prompt to copy.", "warning");
+            return;
+        }
+
+        navigator.clipboard.writeText(prompt)
+            .then(() => toast("Prompt copied.", "success"))
+            .catch(() => toast("Could not copy prompt.", "error"));
+    }
+
+    function clearPrompt() {
+        if ($("imagePrompt")) $("imagePrompt").value = "";
+        updatePromptCount();
+        toast("Prompt cleared.", "success");
+    }
+
+    function exportProject() {
+        updateCurrentProject();
+
+        const project = getCurrentProject() || readForm();
+
+        const data = {
+            application: "MOTIONVERSE AI",
+            studio: "Image Studio",
+            exportedAt: new Date().toISOString(),
+            project
+        };
+
+        const blob = new Blob(
+            [JSON.stringify(data, null, 2)],
+            { type: "application/json" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "motionverse-image-project.json";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        toast("Project exported.", "success");
+    }
+
+    function bindEvents() {
+        $("createImageProject")?.addEventListener("click", createProject);
+        $("saveImageProject")?.addEventListener("click", saveProject);
+        $("exportImageProject")?.addEventListener("click", exportProject);
+
+        $("generateImageButton")?.addEventListener("click", generateImage);
+
+        $("copyImagePrompt")?.addEventListener("click", copyPrompt);
+        $("clearImagePrompt")?.addEventListener("click", clearPrompt);
+
+        $("imageUpload")?.addEventListener("change", event => {
+            previewUpload(event.target.files?.[0]);
+        });
+
+        $("imagePrompt")?.addEventListener("input", () => {
+            updatePromptCount();
+            updateCurrentProject();
+        });
+
+        [
+            "imageProjectName",
+            "imageNegativePrompt",
+            "imageStyle",
+            "imageRatio",
+            "imageResolution",
+            "imageQuality",
+            "imageLighting",
+            "imageColor"
+        ].forEach(id => {
+            $(id)?.addEventListener("change", updateCurrentProject);
+        });
+    }
+
+    function init() {
+        projects = getProjects();
+
+        bindEvents();
+
+        if (projects.length) {
+            currentProjectId = projects[0].id;
+            loadForm(projects[0]);
+        } else {
+            createProject();
+        }
+
+        renderProjects();
+        updatePromptCount();
+
+        setStatus(
+            "Image Studio ready. Connect the local AI backend to generate artwork.",
+            "info"
+        );
+
+        console.log("MOTIONVERSE AI Image Studio initialized.");
+    }
+
+    return {
+        init,
+        createProject,
+        saveProject,
+        exportProject,
+        generateImage,
+        checkBackend
+    };
 })();
+
+window.MotionVerseImage = ImageStudio;
+
+document.addEventListener("DOMContentLoaded", ImageStudio.init);
