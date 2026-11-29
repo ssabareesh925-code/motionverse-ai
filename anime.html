@@ -2,224 +2,913 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090d">
-  <title>Anime Forge — MOTIONVERSE AI</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/anime.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0a10">
+<title>Anime Forge — MOTIONVERSE AI</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#0b0a10;
+  --panel:#13121a;
+  --panel2:#191724;
+  --line:rgba(255,255,255,.075);
+  --text:#f6f3fc;
+  --muted:#938da0;
+  --purple:#a78bfa;
+  --purple2:#7655ce;
+  --gold:#d8bd83;
+  --green:#8bd4a5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 70% -15%,rgba(125,80,190,.17),transparent 42%),
+    var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--purple);outline-offset:3px
+}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh}
+.sidebar{
+  width:252px;position:fixed;inset:0 auto 0 0;z-index:20;
+  background:rgba(13,12,19,.96);
+  border-right:1px solid var(--line);
+  padding:26px 17px;display:flex;flex-direction:column;
+  overflow-y:auto;backdrop-filter:blur(22px);
+  transition:transform .3s;
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 9px 33px}
+.brand-mark{
+  width:39px;height:39px;border-radius:13px;display:grid;place-items:center;
+  background:linear-gradient(140deg,#9d7be9,#49316f);
+  box-shadow:0 5px 25px #855bdc40;font-size:20px;font-weight:800
+}
+.brand-name{font-family:Manrope,sans-serif;font-size:16px;font-weight:800;letter-spacing:1.2px}
+.brand-sub{color:var(--muted);font-size:9px;letter-spacing:2.2px;margin-top:3px}
+.nav-label{font-size:9px;letter-spacing:2px;color:#777184;padding:13px 12px 10px;font-weight:700}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav a{
+  color:#aaa5b6;display:flex;align-items:center;gap:12px;
+  padding:11px 12px;border-radius:10px;font-size:12px;font-weight:600;transition:.2s
+}
+.nav a:hover,.nav a.active{background:linear-gradient(90deg,#8a65d52a,transparent);color:#eee6ff}
+.nav a.active{border-left:2px solid var(--purple)}
+.nav-icon{width:20px;text-align:center;font-size:15px}
+.sidebar-bottom{margin-top:auto;padding-top:25px}
+.side-note{padding:15px;border:1px solid #9c7bd52b;background:linear-gradient(145deg,#30234a55,#171420);border-radius:13px}
+.side-note strong{font-size:11px;display:block;margin-bottom:6px}
+.side-note p{color:var(--muted);font-size:10px;line-height:1.7}
+.main{margin-left:252px;padding:0 38px 45px;min-width:0}
+.topbar{
+  height:76px;display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line)
+}
+.breadcrumb{font-size:10px;color:var(--muted);letter-spacing:.7px}
+.breadcrumb span{color:#eee8f7}
+.top-right{display:flex;align-items:center;gap:14px}
+.status{font-size:9px;color:var(--green);display:flex;align-items:center;gap:7px}
+.dot{width:6px;height:6px;background:var(--green);border-radius:50%;box-shadow:0 0 9px var(--green)}
+.avatar{width:34px;height:34px;border:1px solid #a78bfa65;background:#33234b;border-radius:50%;display:grid;place-items:center;font-size:11px}
+.menu-button{display:none;border:1px solid var(--line);background:#ffffff08;color:white;padding:8px 11px;border-radius:8px}
+.page-heading{padding:38px 0 27px}
+.eyebrow{color:var(--gold);font-size:9px;font-weight:700;letter-spacing:2.7px;text-transform:uppercase;display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:23px;height:1px;background:var(--gold)}
+.page-heading h1{font:500 clamp(35px,4vw,49px)/1.15 'Playfair Display',serif;margin-top:13px}
+.page-heading h1 em{color:#b99af4}
+.page-heading p{color:var(--muted);font-size:12px;line-height:1.8;margin-top:11px;max-width:640px}
+.workspace{
+  display:grid;grid-template-columns:minmax(320px,.91fr) minmax(360px,1.09fr);
+  gap:17px;align-items:start
+}
+.panel{
+  background:linear-gradient(145deg,#171520,#111019);
+  border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0
+}
+.panel-head{
+  padding:17px 19px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:10px
+}
+.panel-title{font:700 13px Manrope,sans-serif}
+.panel-sub{color:var(--muted);font-size:9px;margin-top:4px}
+.step{font-size:9px;color:#c3a9f0;letter-spacing:1.2px}
+.panel-body{padding:19px}
+.field{margin-bottom:17px}
+.field:last-child{margin-bottom:0}
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+label{font-size:10px;color:#d9d2e4;font-weight:700;letter-spacing:.6px}
+.hint{font-size:9px;color:#777183}
+input,textarea,select{
+  width:100%;border:1px solid #ffffff13;background:#0d0c13;
+  color:var(--text);border-radius:9px;padding:12px;
+  font-size:11px;outline:none;transition:border .2s
+}
+input:focus,textarea:focus,select:focus{border-color:#a78bfa88}
+textarea{resize:vertical;min-height:120px;line-height:1.7}
+textarea::placeholder,input::placeholder{color:#6f697a}
+select{appearance:none}
+select option{background:#171520;color:white}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.choice{
+  border:1px solid #ffffff13;background:#ffffff04;color:#aaa4b5;
+  padding:10px;border-radius:8px;font-size:10px;text-align:left;transition:.2s
+}
+.choice:hover{border-color:#a78bfa70}
+.choice.selected{border-color:#a78bfa;background:#9b79df1b;color:#e9ddff}
+.choice small{display:block;color:#777183;font-size:9px;margin-top:4px}
+.character-box{
+  border:1px solid #b294e22a;background:#9b79df0b;
+  border-radius:11px;padding:13px
+}
+.character-box .field{margin-bottom:11px}
+.lock-row{display:flex;align-items:center;gap:9px;color:#c6bdd6;font-size:10px;cursor:pointer}
+.lock-row input{width:14px;height:14px;accent-color:#9b79df}
+.check-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.check-item{
+  display:flex;align-items:center;gap:8px;padding:10px;
+  border:1px solid #ffffff12;background:#ffffff04;border-radius:8px;
+  font-size:10px;color:#c7c0d1
+}
+.check-item input{width:14px;height:14px;accent-color:#9b79df}
+.primary{
+  border:1px solid #a58ae6;color:white;
+  background:linear-gradient(110deg,#8865d2,#6043a5);
+  box-shadow:0 6px 24px #7956c638;border-radius:9px;
+  padding:12px 17px;font-size:10px;font-weight:700;transition:.2s
+}
+.primary:hover{transform:translateY(-2px);box-shadow:0 9px 28px #7956c660}
+.secondary{
+  border:1px solid var(--line);background:#ffffff07;color:#d5d0e0;
+  border-radius:9px;padding:11px 14px;font-size:10px;font-weight:600;transition:.2s
+}
+.secondary:hover{background:#ffffff12}
+.build-button{width:100%;margin-top:18px;padding:14px}
+.engine-note{
+  border:1px solid #d8bd8330;background:#d8bd830a;border-radius:9px;
+  color:#c6b58f;font-size:9px;line-height:1.7;padding:11px;margin-top:13px
+}
+.preview-panel{position:sticky;top:16px}
+.preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.preview-stage{
+  position:relative;overflow:hidden;background:#09080e;
+  border:1px solid #ffffff10;border-radius:10px;
+  aspect-ratio:16/9;display:grid;place-items:center
+}
+.preview-stage svg{width:100%;height:100%;display:block}
+.preview-empty{
+  padding:20px;text-align:center;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;gap:10px
+}
+.preview-empty .symbol{font-size:36px;color:#9f81d5}
+.preview-empty strong{font:600 13px Manrope;color:#e4dcec}
+.preview-empty span{font-size:10px;line-height:1.7;max-width:250px}
+.preview-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:11px}
+.meta-chip{font-size:9px;color:#aaa1b5;background:#ffffff08;padding:6px 9px;border-radius:6px}
+.output-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.output-actions button{flex:1}
+.result-section{margin-top:18px}
+.subheading{font:700 12px Manrope;margin-bottom:11px}
+.scene-list{display:grid;gap:9px}
+.scene-card{
+  border:1px solid var(--line);background:#ffffff04;
+  border-radius:10px;padding:12px;display:grid;
+  grid-template-columns:38px 1fr;gap:11px
+}
+.scene-num{
+  width:34px;height:34px;border-radius:9px;background:#8b65d51b;
+  color:#c9aff6;display:grid;place-items:center;font-size:10px;font-weight:700
+}
+.scene-card h4{font-size:10px;margin:2px 0 5px}
+.scene-card p{color:var(--muted);font-size:9px;line-height:1.65}
+.scene-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.scene-tags span{font-size:8px;padding:4px 6px;background:#ffffff08;border-radius:4px;color:#b8aec8}
+.audio-list{display:grid;gap:8px}
+.audio-row{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border-bottom:1px solid #ffffff0b;padding:9px 0
+}
+.audio-row:last-child{border-bottom:0}
+.audio-row strong{font-size:10px}
+.audio-row span{font-size:9px;color:var(--muted);text-align:right}
+.audio-status{color:var(--gold)!important}
+.empty-result{
+  border:1px dashed #ffffff1c;border-radius:10px;padding:18px;
+  text-align:center;color:var(--muted);font-size:10px;line-height:1.7
+}
+.library-section{margin-top:20px}
+.saved-plan{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-bottom:1px solid #ffffff0c;padding:11px 0
+}
+.saved-plan strong{font-size:10px}
+.saved-plan small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.saved-plan button{font-size:9px}
+.footer{
+  border-top:1px solid var(--line);margin-top:40px;padding-top:19px;
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:#777183;font-size:9px;letter-spacing:.4px
+}
+.footer strong{color:#c7b2ec}
+.toast{
+  position:fixed;bottom:22px;right:22px;z-index:50;
+  background:#211b30;border:1px solid #a78bfa66;color:#eee5ff;
+  padding:12px 16px;border-radius:10px;font-size:11px;
+  opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s
+}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.preview-panel{position:static}}
+@media(max-width:760px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0;padding:0 18px 35px}
+  .menu-button{display:block}
+  .topbar{height:65px}
+  .page-heading{padding-top:30px}
+}
+@media(max-width:450px){
+  .field-grid{grid-template-columns:1fr}
+  .check-grid{grid-template-columns:1fr 1fr}
+  .panel-body{padding:14px}
+  .page-heading h1{font-size:36px}
+}
+</style>
 </head>
+
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
+<div class="app">
 
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <span class="brand-symbol">M</span>
-      <span>MOTIONVERSE<span class="brand-ai"> AI</span></span>
-    </a>
-    <nav class="topnav">
-      <a href="index.html">Studio</a>
-      <a class="active" href="anime.html">Anime Forge</a>
-    </nav>
-    <div class="top-actions">
-      <span class="status"><i></i> ANIME DEPARTMENT</span>
-      <a class="icon-button back-button" href="index.html" aria-label="Back to studio">↗</a>
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="index.html">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">MOTIONVERSE</div>
+      <div class="brand-sub">AI CREATIVE STUDIOS</div>
     </div>
-  </header>
+  </a>
 
-  <main class="container anime-page">
-    <div class="breadcrumb"><a href="index.html">STUDIO</a> / ANIME FORGE</div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <a href="index.html"><span class="nav-icon">⌂</span> Studio Overview</a>
+    <a href="index.html#projects"><span class="nav-icon">▣</span> My Projects</a>
+  </nav>
 
-    <section class="anime-heading">
+  <div class="nav-label">PRODUCTION DEPARTMENTS</div>
+  <nav class="nav">
+    <a href="characters.html"><span class="nav-icon">◉</span> Character Forge</a>
+    <a href="story.html"><span class="nav-icon">✧</span> Story Director</a>
+    <a class="active" href="anime.html"><span class="nav-icon">◈</span> Anime Forge</a>
+    <a href="cinema.html"><span class="nav-icon">▣</span> Cinema Forge</a>
+    <a href="audio.html"><span class="nav-icon">♫</span> Audio Studio</a>
+    <a href="editor.html"><span class="nav-icon">▤</span> Motion Editor</a>
+    <a href="vfx.html"><span class="nav-icon">✺</span> VFX Lab</a>
+    <a href="render.html"><span class="nav-icon">◫</span> Render Lab</a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="side-note">
+      <strong>ANIME PRODUCTION</strong>
+      <p>Shape your worlds, direct your scenes and design the visual language of your animation.</p>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="menu-button" onclick="toggleMenu()">☰</button>
+    <div class="breadcrumb">MOTIONVERSE / <span>ANIME FORGE</span></div>
+  </div>
+  <div class="top-right">
+    <div class="status"><span class="dot"></span> WORKSPACE READY</div>
+    <div class="avatar">MV</div>
+  </div>
+</header>
+
+<section class="page-heading">
+  <div class="eyebrow">01 — ORIGINAL ANIMATION PRODUCTION</div>
+  <h1>Anime <em>Forge.</em></h1>
+  <p>Build your world. Direct your characters. Design every scene with cinematic intent. Start with a creative vision and turn it into a structured animation production plan.</p>
+</section>
+
+<div class="workspace">
+
+<!-- PRODUCTION INPUT -->
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title">Creative Workspace</div>
+      <div class="panel-sub">Configure your animation production</div>
+    </div>
+    <span class="step">01 / INPUT</span>
+  </div>
+
+  <div class="panel-body">
+    <div class="field">
+      <div class="label-row">
+        <label for="scenePrompt">YOUR ANIME PROMPT</label>
+        <span class="hint">SCENE DESCRIPTION</span>
+      </div>
+      <textarea id="scenePrompt" placeholder="Describe your scene in detail...
+
+Example: A young anime warrior with silver hair stands on a floating island above a futuristic city. Purple lightning surrounds him as a gigantic dragon emerges from the clouds. The camera slowly moves closer while his coat moves in the wind."></textarea>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label>ANIMATION STYLE</label>
+        <span class="hint">CHOOSE A VISUAL LANGUAGE</span>
+      </div>
+      <div class="choice-grid" id="styleChoices">
+        <button class="choice selected" data-value="Cinematic Anime">Cinematic Anime<small>Film-like anime visuals</small></button>
+        <button class="choice" data-value="Modern Japanese Anime">Modern Japanese<small>Contemporary anime aesthetic</small></button>
+        <button class="choice" data-value="Fantasy Anime">Fantasy Anime<small>Magical worlds and atmosphere</small></button>
+        <button class="choice" data-value="Cyberpunk Anime">Cyberpunk<small>Futuristic city environments</small></button>
+        <button class="choice" data-value="2D Hand Drawn">2D Hand Drawn<small>Traditional animation look</small></button>
+        <button class="choice" data-value="3D Anime">3D Anime<small>Stylized dimensional visuals</small></button>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="duration">SCENE DURATION</label>
+        <select id="duration">
+          <option value="5">5 seconds</option>
+          <option value="10" selected>10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="20">20 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ratio">ASPECT RATIO</label>
+        <select id="ratio">
+          <option value="16:9">16:9 — Landscape</option>
+          <option value="9:16">9:16 — Vertical</option>
+          <option value="1:1">1:1 — Square</option>
+          <option value="21:9">21:9 — Cinematic</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="quality">PRODUCTION QUALITY</label>
+        <select id="quality">
+          <option value="Standard">Standard Preview</option>
+          <option value="High" selected>High Quality</option>
+          <option value="Ultra">Ultra Quality</option>
+          <option value="Cinema">Cinematic Master</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mood">SCENE MOOD</label>
+        <select id="mood">
+          <option value="Dramatic">Dramatic</option>
+          <option value="Epic">Epic</option>
+          <option value="Emotional">Emotional</option>
+          <option value="Mysterious">Mysterious</option>
+          <option value="Peaceful">Peaceful</option>
+          <option value="Dark">Dark</option>
+          <option value="Action">Action</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label>CHARACTER CONTINUITY</label>
+        <span class="hint">IDENTITY SETTINGS</span>
+      </div>
+      <div class="character-box">
+        <div class="field">
+          <label for="characterName">CHARACTER NAME</label>
+          <input id="characterName" placeholder="e.g. Arion, the silver-haired warrior">
+        </div>
+        <div class="field">
+          <label for="characterDetails">LOCKED CHARACTER APPEARANCE</label>
+          <textarea id="characterDetails" style="min-height:75px" placeholder="Describe fixed visual details: silver hair, violet eyes, black coat, silver shoulder armour..."></textarea>
+        </div>
+        <label class="lock-row">
+          <input type="checkbox" id="lockCharacter" checked>
+          Preserve these character details in future production plans
+        </label>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label>AUDIO PRODUCTION</label>
+        <span class="hint">SELECT AUDIO LAYERS</span>
+      </div>
+      <div class="check-grid">
+        <label class="check-item"><input type="checkbox" id="dialogue" checked> Character dialogue</label>
+        <label class="check-item"><input type="checkbox" id="voice" checked> Voice acting</label>
+        <label class="check-item"><input type="checkbox" id="music" checked> Background music</label>
+        <label class="check-item"><input type="checkbox" id="sfx" checked> Sound effects</label>
+        <label class="check-item"><input type="checkbox" id="lipsync" checked> Lip-sync direction</label>
+        <label class="check-item"><input type="checkbox" id="ambience" checked> Environment ambience</label>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="language">DIALOGUE LANGUAGE</label>
+        <select id="language">
+          <option>English</option>
+          <option>Japanese</option>
+          <option>Tamil</option>
+          <option>Hindi</option>
+          <option>Korean</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="voiceType">VOICE DIRECTION</label>
+        <select id="voiceType">
+          <option>Natural cinematic</option>
+          <option>Deep and powerful</option>
+          <option>Soft and emotional</option>
+          <option>Young energetic</option>
+          <option>Mysterious and calm</option>
+          <option>Custom character voice</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="musicMood">MUSIC DIRECTION</label>
+      <select id="musicMood">
+        <option>Epic orchestral</option>
+        <option>Dark cinematic</option>
+        <option>Emotional piano</option>
+        <option>Fantasy atmosphere</option>
+        <option>Electronic futuristic</option>
+        <option>Peaceful ambient</option>
+      </select>
+    </div>
+
+    <button class="primary build-button" id="buildButton" onclick="buildPlan()">✧ &nbsp; BUILD ANIMATION PLAN</button>
+
+    <div class="engine-note">
+      <strong>PRODUCTION ENGINE STATUS</strong><br>
+      Scene planning and storyboard preview are available locally. Actual AI-generated animation, voice synthesis and lip-sync require a connected generation engine.
+    </div>
+  </div>
+</section>
+
+<!-- PREVIEW AND OUTPUT -->
+<section class="panel preview-panel">
+  <div class="panel-head">
+    <div>
+      <div class="panel-title">Scene Preview</div>
+      <div class="panel-sub">Visual direction and production output</div>
+    </div>
+    <span class="step">02 / PREVIEW</span>
+  </div>
+
+  <div class="panel-body">
+    <div class="preview-stage" id="previewStage">
+      <div class="preview-empty">
+        <div class="symbol">◈</div>
+        <strong>Your world begins here.</strong>
+        <span>Describe your anime scene and build its production plan to see a visual storyboard preview.</span>
+      </div>
+    </div>
+
+    <div class="preview-meta" id="previewMeta">
+      <span class="meta-chip">AWAITING PROMPT</span>
+      <span class="meta-chip">STORYBOARD MODE</span>
+    </div>
+
+    <div class="output-actions">
+      <button class="secondary" onclick="copyPlan()">Copy Production Plan</button>
+      <button class="secondary" onclick="downloadPlan()">Download Plan</button>
+      <button class="secondary" onclick="savePlan()">Save Plan</button>
+    </div>
+
+    <div class="result-section">
+      <div class="subheading">Scene Breakdown</div>
+      <div id="sceneList" class="empty-result">
+        Your scene-by-scene production breakdown will appear here.
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="subheading">Audio Direction</div>
+      <div id="audioList" class="empty-result">
+        Dialogue, voice, music and sound design instructions will appear here.
+      </div>
+    </div>
+
+    <div class="result-section">
+      <div class="subheading">Production Notes</div>
+      <div id="productionNotes" class="empty-result">
+        Production recommendations will appear here.
+      </div>
+    </div>
+
+    <div class="library-section">
+      <div class="subheading">Saved Production Plans</div>
+      <div id="savedPlans" class="empty-result">No saved plans yet.</div>
+    </div>
+  </div>
+</section>
+</div>
+
+<footer class="footer">
+  <span><strong>MOTIONVERSE AI</strong> / ANIME FORGE</span>
+  <span>DESIGNED FOR ORIGINAL ANIMATION PRODUCTION</span>
+</footer>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const PLAN_KEY = "motionverse_anime_plans_v1";
+let selectedStyle = "Cinematic Anime";
+let currentPlan = null;
+
+document.querySelectorAll("#styleChoices .choice").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll("#styleChoices .choice").forEach(item => item.classList.remove("selected"));
+    button.classList.add("selected");
+    selectedStyle = button.dataset.value;
+  });
+});
+
+function toggleMenu(){
+  $("sidebar").classList.toggle("open");
+}
+
+function notify(message){
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => toast.classList.remove("show"),2600);
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function getChecked(id){return $(id).checked}
+
+function splitPrompt(prompt){
+  let parts = prompt
+    .replace(/\n+/g," ")
+    .split(/(?<=[.!?])\s+|,\s*(?=and |while |as |then )/i)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(parts.length < 2){
+    const words = prompt.split(/\s+/);
+    const midpoint = Math.ceil(words.length/2);
+    parts = [
+      words.slice(0,midpoint).join(" "),
+      words.slice(midpoint).join(" ")
+    ].filter(Boolean);
+  }
+
+  return parts;
+}
+
+function makeScenes(prompt,duration){
+  const segments = splitPrompt(prompt);
+  const count = Math.min(5,Math.max(2,Math.ceil(duration/5),Math.min(segments.length,5)));
+  const scenes = [];
+  const roles = [
+    ["Establishing shot","Introduce the environment and visual world"],
+    ["Character introduction","Reveal the central character and their appearance"],
+    ["Action development","Show the central movement or dramatic event"],
+    ["Cinematic moment","Build emotion, tension or visual spectacle"],
+    ["Closing shot","End with a memorable visual composition"]
+  ];
+
+  for(let i=0;i<count;i++){
+    const description = segments[i % segments.length];
+    const role = roles[i] || roles[4];
+    scenes.push({
+      number:i+1,
+      title:role[0],
+      description:description,
+      direction:role[1],
+      camera:[
+        "Wide establishing composition",
+        "Medium character framing",
+        "Dynamic tracking movement",
+        "Slow cinematic push-in",
+        "Wide closing composition"
+      ][i],
+      motion:[
+        "Atmospheric environmental movement",
+        "Character movement and subtle expression",
+        "Primary action with controlled camera motion",
+        "Emphasised visual movement and dramatic pacing",
+        "Gradual movement into a composed final frame"
+      ][i]
+    });
+  }
+  return scenes;
+}
+
+function makeAudio(){
+  const rows=[];
+  if(getChecked("dialogue")) rows.push(["Dialogue","Write character-specific lines in "+$("language").value+"."]);
+  if(getChecked("voice")) rows.push(["Voice acting",$("voiceType").value+" performance, with emotion and natural delivery."]);
+  if(getChecked("music")) rows.push(["Background music",$("musicMood").value+" score, balanced around dialogue and scene intensity."]);
+  if(getChecked("sfx")) rows.push(["Sound effects","Synchronise action impacts, movement, energy and environmental effects to the visuals."]);
+  if(getChecked("lipsync")) rows.push(["Lip-sync","Match mouth movement to each spoken line and align timing with character performance."]);
+  if(getChecked("ambience")) rows.push(["Environment ambience","Add location-specific atmospheric sound with realistic spatial depth."]);
+  return rows;
+}
+
+function buildPlan(){
+  const prompt=$("scenePrompt").value.trim();
+  if(prompt.length<15){
+    notify("Please enter a more detailed scene description.");
+    $("scenePrompt").focus();
+    return;
+  }
+
+  const duration=Number($("duration").value);
+  const scenes=makeScenes(prompt,duration);
+
+  currentPlan={
+    id:"anime-"+Date.now(),
+    title:prompt.slice(0,65),
+    created:new Date().toLocaleString(),
+    prompt,
+    style:selectedStyle,
+    duration:duration,
+    ratio:$("ratio").value,
+    quality:$("quality").value,
+    mood:$("mood").value,
+    character:{
+      name:$("characterName").value.trim(),
+      details:$("characterDetails").value.trim(),
+      locked:getChecked("lockCharacter")
+    },
+    language:$("language").value,
+    voiceType:$("voiceType").value,
+    musicMood:$("musicMood").value,
+    scenes,
+    audio:makeAudio()
+  };
+
+  renderPlan();
+  notify("Your animation production plan is ready.");
+}
+
+function renderPlan(){
+  if(!currentPlan)return;
+
+  $("previewStage").innerHTML=makeSVG(currentPlan);
+  $("previewMeta").innerHTML=`
+    <span class="meta-chip">${escapeHTML(currentPlan.style.toUpperCase())}</span>
+    <span class="meta-chip">${currentPlan.duration} SEC</span>
+    <span class="meta-chip">${escapeHTML(currentPlan.ratio)}</span>
+    <span class="meta-chip">STORYBOARD PREVIEW</span>`;
+
+  $("sceneList").className="scene-list";
+  $("sceneList").innerHTML=currentPlan.scenes.map(scene=>`
+    <article class="scene-card">
+      <div class="scene-num">${String(scene.number).padStart(2,"0")}</div>
       <div>
-        <div class="eyebrow">01 — ORIGINAL ANIMATION PRODUCTION</div>
-        <h1>ANIME <span class="gradient-text">FORGE.</span></h1>
-        <p>Build your world. Direct your characters. Bring your story to life.</p>
+        <h4>${escapeHTML(scene.title)}</h4>
+        <p>${escapeHTML(scene.description)}</p>
+        <div class="scene-tags">
+          <span>${escapeHTML(scene.camera)}</span>
+          <span>${escapeHTML(scene.motion)}</span>
+        </div>
       </div>
-      <div class="forge-status"><span class="pulse-dot"></span> CREATIVE WORKSPACE</div>
-    </section>
+    </article>
+  `).join("");
 
-    <div class="forge-layout">
-      <section class="forge-panel">
-        <div class="panel-heading">
-          <div><span class="panel-kicker">01 / STORY INPUT</span><h2>Describe your scene</h2></div>
-          <span class="panel-symbol">✧</span>
-        </div>
+  $("audioList").className="panel";
+  $("audioList").style.padding="12px";
+  $("audioList").innerHTML=currentPlan.audio.length
+    ? `<div class="audio-list">${currentPlan.audio.map(row=>`
+      <div class="audio-row">
+        <strong>${escapeHTML(row[0])}</strong>
+        <span>${escapeHTML(row[1])}</span>
+      </div>`).join("")}</div>`
+    : "No audio layers selected.";
 
-        <form id="animeForm">
-          <label for="prompt">YOUR ANIME PROMPT</label>
-          <textarea id="prompt" required minlength="10" rows="6"
-            placeholder="Example: A mysterious warrior stands on a ruined rooftop during a thunderstorm. Purple lightning surrounds his body as he prepares to face a powerful enemy..."></textarea>
-          <div class="field-note">Describe characters, environment, actions, emotions and camera direction.</div>
+  const character=currentPlan.character;
+  $("productionNotes").className="empty-result";
+  $("productionNotes").innerHTML=`
+    <div style="text-align:left">
+      <p><strong style="color:#e8ddfa">Visual style:</strong> ${escapeHTML(currentPlan.style)}</p>
+      <p style="margin-top:8px"><strong style="color:#e8ddfa">Mood:</strong> ${escapeHTML(currentPlan.mood)}</p>
+      <p style="margin-top:8px"><strong style="color:#e8ddfa">Character:</strong> ${escapeHTML(character.name||"Not specified")}</p>
+      <p style="margin-top:8px"><strong style="color:#e8ddfa">Continuity:</strong> ${character.locked?"Character details marked for reuse":"Character details not locked"}</p>
+      <p style="margin-top:8px"><strong style="color:#e8ddfa">Output:</strong> ${escapeHTML(currentPlan.ratio)}, ${escapeHTML(currentPlan.quality)}</p>
+      <p style="margin-top:12px;color:#c4ae86">This is a production plan and locally generated visual preview. It is not a rendered AI animation.</p>
+    </div>`;
+}
 
-          <div class="field-grid">
-            <div>
-              <label for="style">VISUAL STYLE</label>
-              <select id="style">
-                <option value="Cinematic anime">Cinematic anime</option>
-                <option value="Dark fantasy anime">Dark fantasy</option>
-                <option value="Shonen action anime">Shonen action</option>
-                <option value="Anime film aesthetic">Anime film</option>
-                <option value="Soft fantasy anime">Soft fantasy</option>
-                <option value="Sci-fi anime">Sci-fi anime</option>
-              </select>
-            </div>
-            <div>
-              <label for="duration">SCENE DURATION</label>
-              <select id="duration">
-                <option value="5 seconds">5 seconds</option>
-                <option value="10 seconds">10 seconds</option>
-                <option value="15 seconds">15 seconds</option>
-                <option value="30 seconds">30 seconds</option>
-                <option value="60 seconds">60 seconds</option>
-              </select>
-            </div>
-            <div>
-              <label for="ratio">ASPECT RATIO</label>
-              <select id="ratio">
-                <option value="16:9">16:9 — Cinematic</option>
-                <option value="9:16">9:16 — Vertical</option>
-                <option value="1:1">1:1 — Square</option>
-                <option value="21:9">21:9 — Widescreen</option>
-              </select>
-            </div>
-            <div>
-              <label for="quality">PRODUCTION QUALITY</label>
-              <select id="quality">
-                <option value="Preview">Preview</option>
-                <option value="Standard">Standard</option>
-                <option value="High">High</option>
-              </select>
-            </div>
-          </div>
+function makeSVG(plan){
+  const vertical=plan.ratio==="9:16";
+  const square=plan.ratio==="1:1";
+  const wide=plan.ratio==="21:9";
+  const w=vertical?720:(wide?1260:960);
+  const h=vertical?1280:(square?960:(wide?540:540));
+  const scene=plan.scenes[0];
+  const text=escapeHTML(scene.description.slice(0,78));
+  const isCyber=/cyber|future|neon|city|robot/i.test(plan.prompt);
+  const isFantasy=/dragon|magic|fantasy|wizard|castle|warrior/i.test(plan.prompt);
+  const accent=isCyber?"#a78bfa":isFantasy?"#b58be9":"#9c8ce5";
+  const accent2=isCyber?"#36b6db":isFantasy?"#db9a65":"#6d74b8";
 
-          <div class="subsection" id="audio">
-            <div class="subsection-title">
-              <div><span class="panel-kicker">02 / AUDIO DIRECTION</span><h3>Give your anime a voice.</h3></div>
-              <span class="audio-symbol">♫</span>
-            </div>
+  const cx=w*.5, cy=h*.52;
+  const scale=Math.min(w,h)/540;
 
-            <div class="toggle-row">
-              <div><strong>Character dialogue</strong><small>Generate spoken character lines</small></div>
-              <label class="switch"><input type="checkbox" id="dialogue" checked><span></span></label>
-            </div>
-            <div class="toggle-row">
-              <div><strong>Voice acting</strong><small>Assign expressive character voices</small></div>
-              <label class="switch"><input type="checkbox" id="voice" checked><span></span></label>
-            </div>
-            <div class="toggle-row">
-              <div><strong>Background music</strong><small>Set the emotional atmosphere</small></div>
-              <label class="switch"><input type="checkbox" id="music" checked><span></span></label>
-            </div>
-            <div class="toggle-row">
-              <div><strong>Cinematic sound effects</strong><small>Impacts, footsteps, wind and magic</small></div>
-              <label class="switch"><input type="checkbox" id="sfx" checked><span></span></label>
-            </div>
-            <div class="toggle-row">
-              <div><strong>Lip-sync planning</strong><small>Plan mouth movement with dialogue</small></div>
-              <label class="switch"><input type="checkbox" id="lipsync" checked><span></span></label>
-            </div>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Locally generated anime storyboard illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17142e"/>
+      <stop offset=".55" stop-color="#39315f"/>
+      <stop offset="1" stop-color="#090b17"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="${accent}"/>
+      <stop offset="1" stop-color="${accent2}"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="${accent}" stop-opacity=".65"/>
+      <stop offset="1" stop-color="${accent}" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#35344d"/>
+      <stop offset="1" stop-color="#10101d"/>
+    </linearGradient>
+  </defs>
+  <rect width="${w}" height="${h}" fill="url(#sky)"/>
+  <circle cx="${cx*.95}" cy="${cy*.45}" r="${Math.min(w,h)*.33}" fill="url(#light)"/>
+  ${Array.from({length:45},(_,i)=>{
+    const x=(i*173+31)%w, y=(i*97+47)%(h*.65),r=(i%3+1)*scale*.65;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.2+(i%5)*.1}"/>`;
+  }).join("")}
+  ${Array.from({length:7},(_,i)=>{
+    const x=i*w/6;
+    return `<path d="M${x} ${h*.72} L${x+w*.04} ${h*.47+(i%3)*h*.07} L${x+w*.1} ${h*.72}Z" fill="#171a32" stroke="#625b89" stroke-opacity=".3"/>`;
+  }).join("")}
+  ${isCyber?Array.from({length:12},(_,i)=>{
+    const x=i*w/12, bh=(i*67%h*.25)+h*.09;
+    return `<rect x="${x}" y="${h*.74-bh}" width="${w/14}" height="${bh}" fill="#111326" stroke="#8e83ce" stroke-opacity=".3"/>
+    <path d="M${x+8} ${h*.74-bh+14}h${w/30} M${x+8} ${h*.74-bh+27}h${w/40}" stroke="${accent2}" opacity=".55"/>`;
+  }).join(""):""}
+  <path d="M0 ${h*.78} Q${w*.24} ${h*.69} ${w*.48} ${h*.79} T${w} ${h*.74} V${h} H0Z" fill="#0c0c18"/>
+  <ellipse cx="${cx}" cy="${h*.88}" rx="${w*.24}" ry="${h*.035}" fill="${accent}" opacity=".17"/>
+  <path d="M${cx-w*.1} ${h*.91} Q${cx-w*.14} ${h*.78} ${cx-w*.065} ${h*.69} L${cx-w*.035} ${h*.58} Q${cx} ${h*.52} ${cx+w*.035} ${h*.58} L${cx+w*.075} ${h*.69} Q${cx+w*.15} ${h*.81} ${cx+w*.12} ${h*.91}Z" fill="url(#coat)" stroke="#aaa0d1" stroke-opacity=".55" stroke-width="${2*scale}"/>
+  <path d="M${cx-w*.045} ${h*.57} Q${cx-w*.1} ${h*.48} ${cx-w*.06} ${h*.43} Q${cx} ${h*.34} ${cx+w*.06} ${h*.43} Q${cx+w*.1} ${h*.49} ${cx+w*.045} ${h*.57}Z" fill="#d4d0e2" stroke="#fff" stroke-opacity=".4" stroke-width="${2*scale}"/>
+  <path d="M${cx-w*.065} ${h*.46} Q${cx-w*.08} ${h*.35} ${cx-w*.015} ${h*.37} Q${cx+w*.035} ${h*.31} ${cx+w*.08} ${h*.43} L${cx+w*.055} ${h*.47} L${cx+w*.02} ${h*.41} L${cx-w*.01} ${h*.47} L${cx-w*.035} ${h*.42}Z" fill="${accent}"/>
+  <path d="M${cx-w*.028} ${h*.52}h${w*.018} M${cx+w*.015} ${h*.52}h${w*.018}" stroke="#453c72" stroke-width="${3*scale}" stroke-linecap="round"/>
+  <path d="M${cx-w*.05} ${h*.6} L${cx-w*.17} ${h*.83} L${cx-w*.1} ${h*.9} M${cx+w*.05} ${h*.6} L${cx+w*.16} ${h*.81} L${cx+w*.1} ${h*.9}" fill="none" stroke="#77749d" stroke-width="${5*scale}" opacity=".8"/>
+  ${isFantasy?`<path d="M${cx+w*.17} ${h*.6} Q${cx+w*.26} ${h*.47} ${cx+w*.29} ${h*.35} M${cx+w*.17} ${h*.6} Q${cx+w*.3} ${h*.53} ${cx+w*.33} ${h*.42}" fill="none" stroke="${accent}" stroke-width="${4*scale}" stroke-linecap="round"/>`:""}
+  <rect x="${w*.035}" y="${h*.045}" width="${w*.93}" height="${h*.91}" rx="${14*scale}" fill="none" stroke="#fff" stroke-opacity=".17"/>
+  <text x="${w*.06}" y="${h*.105}" fill="#e4d7ff" font-size="${13*scale}" letter-spacing="${3*scale}" font-family="sans-serif">MOTIONVERSE / ANIME FORGE</text>
+  <text x="${w*.06}" y="${h*.94}" fill="#eee7ff" font-size="${12*scale}" font-family="sans-serif">STORYBOARD PREVIEW • NOT FINAL ANIMATION</text>
+  <title>${text}</title>
+  </svg>`;
+}
 
-            <div class="field-grid audio-fields">
-              <div>
-                <label for="language">DIALOGUE LANGUAGE</label>
-                <select id="language">
-                  <option>English</option>
-                  <option>Japanese</option>
-                  <option>Tamil</option>
-                  <option>Hindi</option>
-                </select>
-              </div>
-              <div>
-                <label for="mood">VOICE EMOTION</label>
-                <select id="mood">
-                  <option>Natural and expressive</option>
-                  <option>Intense and powerful</option>
-                  <option>Calm and mysterious</option>
-                  <option>Emotional and dramatic</option>
-                  <option>Angry and aggressive</option>
-                </select>
-              </div>
-              <div>
-                <label for="musicMood">MUSIC MOOD</label>
-                <select id="musicMood">
-                  <option>Epic orchestral</option>
-                  <option>Dark suspense</option>
-                  <option>Emotional piano</option>
-                  <option>High-energy action</option>
-                  <option>Peaceful atmosphere</option>
-                </select>
-              </div>
-              <div>
-                <label for="voiceType">VOICE CHARACTER</label>
-                <select id="voiceType">
-                  <option>Anime hero</option>
-                  <option>Deep narrator</option>
-                  <option>Young energetic</option>
-                  <option>Mysterious villain</option>
-                  <option>Soft expressive</option>
-                </select>
-              </div>
-            </div>
-          </div>
+function getPlanText(){
+  if(!currentPlan)return "";
+  const p=currentPlan;
+  return [
+    "MOTIONVERSE AI — ANIME FORGE PRODUCTION PLAN",
+    "===========================================",
+    "TITLE: "+p.title,
+    "CREATED: "+p.created,
+    "",
+    "PROMPT: "+p.prompt,
+    "STYLE: "+p.style,
+    "DURATION: "+p.duration+" seconds",
+    "ASPECT RATIO: "+p.ratio,
+    "QUALITY: "+p.quality,
+    "MOOD: "+p.mood,
+    "",
+    "CHARACTER: "+(p.character.name||"Not specified"),
+    "APPEARANCE: "+(p.character.details||"Not specified"),
+    "CONTINUITY LOCK: "+(p.character.locked?"Yes":"No"),
+    "",
+    "SCENE BREAKDOWN",
+    ...p.scenes.map(s=>
+      `${s.number}. ${s.title}\nDescription: ${s.description}\nCamera: ${s.camera}\nMovement: ${s.motion}`
+    ),
+    "",
+    "AUDIO DIRECTION",
+    ...p.audio.map(a=>a[0]+": "+a[1]),
+    "",
+    "NOTICE: This document is a production plan. It is not a generated video or audio file."
+  ].join("\n");
+}
 
-          <button class="primary-button generate-button" type="submit">
-            <span>✧</span> Build Scene Plan <span>↗</span>
-          </button>
-          <p class="disclaimer">Scene planning works locally in this browser. AI rendering and voice generation will be connected to the production engine in a later release.</p>
-        </form>
-      </section>
+async function copyPlan(){
+  if(!currentPlan){notify("Build a plan first.");return;}
+  try{
+    await navigator.clipboard.writeText(getPlanText());
+    notify("Production plan copied.");
+  }catch{
+    notify("Clipboard access is unavailable in this browser.");
+  }
+}
 
-      <aside class="preview-column">
-        <div class="preview-panel">
-          <div class="panel-heading">
-            <div><span class="panel-kicker">LIVE WORKSPACE</span><h2>Scene preview</h2></div>
-            <span class="preview-indicator">● READY</span>
-          </div>
-          <div class="preview-stage" id="previewStage">
-            <div class="preview-stars">✦　 ·　 ✧　 ·　 ✦</div>
-            <div class="preview-emblem">M</div>
-            <div class="preview-stage-text">
-              <span>YOUR STORY STARTS HERE</span>
-              <strong>ANIME<br>UNIVERSE</strong>
-              <small>AWAITING SCENE INPUT</small>
-            </div>
-          </div>
-          <div class="preview-meta">
-            <div><span>STYLE</span><strong id="metaStyle">Cinematic anime</strong></div>
-            <div><span>RATIO</span><strong id="metaRatio">16:9</strong></div>
-            <div><span>DURATION</span><strong id="metaDuration">5 seconds</strong></div>
-          </div>
-        </div>
+function downloadPlan(){
+  if(!currentPlan){notify("Build a plan first.");return;}
+  const blob=new Blob([JSON.stringify(currentPlan,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="motionverse-anime-plan.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  notify("Production plan downloaded.");
+}
 
-        <div class="output-panel" id="outputPanel">
-          <div class="panel-heading">
-            <div><span class="panel-kicker">PRODUCTION OUTPUT</span><h2>Scene breakdown</h2></div>
-            <span class="output-icon">⌘</span>
-          </div>
-          <div class="empty-output" id="emptyOutput">
-            <span>◈</span>
-            <strong>No scene plan yet</strong>
-            <small>Describe your scene and select Build Scene Plan.</small>
-          </div>
-          <div id="sceneOutput" hidden></div>
-        </div>
-      </aside>
-    </div>
+function getSavedPlans(){
+  try{return JSON.parse(localStorage.getItem(PLAN_KEY))||[];}
+  catch{return [];}
+}
 
-    <div class="audio-promise">
-      <span>♫</span>
-      <div><strong>Not just animation. A complete audiovisual experience.</strong>
-        <p>Our production roadmap includes generated dialogue, character voices, sound effects, music and synchronized lip movements.</p>
+function savePlan(){
+  if(!currentPlan){notify("Build a plan first.");return;}
+  const plans=getSavedPlans();
+  plans.unshift(currentPlan);
+  localStorage.setItem(PLAN_KEY,JSON.stringify(plans.slice(0,30)));
+  renderSavedPlans();
+  notify("Plan saved to this browser.");
+}
+
+function loadPlan(id){
+  const plan=getSavedPlans().find(p=>p.id===id);
+  if(!plan)return;
+  currentPlan=plan;
+  $("scenePrompt").value=plan.prompt;
+  $("duration").value=String(plan.duration);
+  $("ratio").value=plan.ratio;
+  $("quality").value=plan.quality;
+  $("mood").value=plan.mood;
+  $("characterName").value=plan.character.name;
+  $("characterDetails").value=plan.character.details;
+  $("lockCharacter").checked=plan.character.locked;
+  $("language").value=plan.language;
+  $("voiceType").value=plan.voiceType;
+  $("musicMood").value=plan.musicMood;
+  selectedStyle=plan.style;
+  document.querySelectorAll("#styleChoices .choice").forEach(b=>{
+    b.classList.toggle("selected",b.dataset.value===selectedStyle);
+  });
+  renderPlan();
+  notify("Saved production plan loaded.");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteSavedPlan(id){
+  const plans=getSavedPlans().filter(p=>p.id!==id);
+  localStorage.setItem(PLAN_KEY,JSON.stringify(plans));
+  renderSavedPlans();
+  notify("Saved plan removed.");
+}
+
+function renderSavedPlans(){
+  const plans=getSavedPlans();
+  const container=$("savedPlans");
+  if(!plans.length){
+    container.className="empty-result";
+    container.textContent="No saved plans yet.";
+    return;
+  }
+  container.className="";
+  container.innerHTML=plans.map(p=>`
+    <div class="saved-plan">
+      <div>
+        <strong>${escapeHTML(p.title)}</strong>
+        <small>${escapeHTML(p.created)} · ${p.duration}s · ${escapeHTML(p.style)}</small>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="secondary" onclick="loadPlan('${p.id}')">Open</button>
+        <button class="secondary" onclick="deleteSavedPlan('${p.id}')">×</button>
       </div>
     </div>
-  </main>
+  `).join("");
+}
 
-  <footer class="footer">
-    <a class="brand footer-brand" href="index.html"><span class="brand-symbol">M</span>MOTIONVERSE<span class="brand-ai"> AI</span></a>
-    <span>ANIME FORGE · CREATIVE DEPARTMENT</span>
-    <span>© 2026 MOTIONVERSE AI</span>
-  </footer>
+renderSavedPlans();
+</script>
 </body>
 </html>
